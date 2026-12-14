@@ -22,7 +22,7 @@ npm run build -w @blackbox/web && npm run start -w @blackbox/web   # production 
 
 Routes: `/login`, `/signup`, `/app` (overview), `/app/servers`, `/app/servers/new` (onboarding), `/app/servers/[id]` (Overview, Services, Logs, Incidents, Settings tabs), `/app/incidents`, `/app/settings`. `src/proxy.ts` sends visitors without a session cookie to `/login`; the api is the real authority.
 
-Data: `src/lib/api/` (typed client that checks every answer against the shared Zod schema, plus TanStack Query hooks) and `src/lib/live.ts` (one shared Socket.IO connection, `useLiveServer(id)` merges events into the query cache). Shortcuts: `g o`, `g s`, `g i`, `g t` to jump, `/` to focus log search.
+Data: `src/lib/api/` (typed client that checks every answer against the shared Zod schema, plus TanStack Query hooks) and `src/lib/live.ts` (one shared Socket.IO connection, `useLiveServer(id)` merges events into the query cache). Shortcuts: `g o`, `g s`, `g i`, `g ,` to jump, `/` to focus log search.
 
 Tests: `npm run e2e -w @blackbox/web` runs Playwright against `next dev` on port 3100 with the api mocked in the browser (uses Edge; set `PW_CHANNEL=chrome` elsewhere).
 
