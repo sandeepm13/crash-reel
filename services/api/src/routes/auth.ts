@@ -83,6 +83,28 @@ export function authRouter(deps: AuthDeps): Router {
     res.status(204).end();
   });
 
+  router.post("/password", requireUser(session, stores), async (req, res) => {
+    const body = v1.ChangePasswordRequestSchema.parse(req.body);
+    const user = await stores.users.findOne({ _id: res.locals.userId });
+    if (!user) throw unauthorized();
+    // Same attempt limit as login: this endpoint is also a way to guess the current password.
+    const limit = await hitRateLimit(
+      redis,
+      keys.rateLimit("password", user._id.toHexString()),
+      deps.loginMaxAttempts,
+      LOGIN_WINDOW_SECONDS,
+    );
+    if (!limit.allowed) tooMany(res, limit.retryAfterSeconds);
+    if (!(await bcrypt.compare(body.currentPassword, user.passwordHash))) {
+      throw new AppError("validation_failed", "The current password is wrong.", 400, [
+        { path: "currentPassword", message: "is wrong" },
+      ]);
+    }
+    const passwordHash = await bcrypt.hash(body.newPassword, deps.bcryptCost);
+    await stores.users.updateOne({ _id: user._id }, { $set: { passwordHash } });
+    res.status(204).end();
+  });
+
   router.get("/me", requireUser(session, stores), async (_req, res) => {
     const user = await stores.users.findOne({ _id: res.locals.userId });
     if (!user) throw unauthorized();

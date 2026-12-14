@@ -18,7 +18,7 @@ export function StatusDot({
   className,
 }: {
   status: Status;
-  pulse?: boolean;
+  pulse?: boolean | "once";
   /** Accessible name. Colour alone is never the only signal. */
   label: string;
   className?: string;
@@ -26,7 +26,14 @@ export function StatusDot({
   return (
     <span role="img" aria-label={label} className={cn("relative inline-flex size-2.5 shrink-0", className)}>
       {pulse ? (
-        <span aria-hidden className={cn("absolute inset-0 rounded-full animate-heartbeat", COLOR[status])} />
+        <span
+          aria-hidden
+          className={cn(
+            "absolute inset-0 rounded-full",
+            pulse === "once" ? "animate-heartbeat-once" : "animate-heartbeat",
+            COLOR[status],
+          )}
+        />
       ) : null}
       <span aria-hidden className={cn("relative size-2.5 rounded-full", COLOR[status])} />
     </span>

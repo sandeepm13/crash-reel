@@ -166,3 +166,38 @@ describe("request guards", () => {
     }
   });
 });
+
+describe("change password", () => {
+  it("needs the current password, then the new one signs in", async () => {
+    const me = await api.signup();
+    const email = me.email;
+    const wrong = await api
+      .as(me.cookie)
+      .post("/api/auth/password")
+      .send({ currentPassword: "not-it-at-all-1", newPassword: "brand-new-pass-7" });
+    expect(wrong.status).toBe(400);
+    expect(wrong.body.error.details[0]).toMatchObject({ path: "currentPassword" });
+
+    const weak = await api
+      .as(me.cookie)
+      .post("/api/auth/password")
+      .send({ currentPassword: PASSWORD, newPassword: "short" });
+    expect(weak.status).toBe(400);
+
+    const ok = await api
+      .as(me.cookie)
+      .post("/api/auth/password")
+      .send({ currentPassword: PASSWORD, newPassword: "brand-new-pass-7" });
+    expect(ok.status).toBe(204);
+    expect((await post("/api/auth/login").send({ email, password: PASSWORD })).status).toBe(401);
+    expect((await post("/api/auth/login").send({ email, password: "brand-new-pass-7" })).status).toBe(200);
+  });
+
+  it("is for signed-in users only", async () => {
+    const res = await post("/api/auth/password").send({
+      currentPassword: "x",
+      newPassword: "brand-new-pass-7",
+    });
+    expect(res.status).toBe(401);
+  });
+});

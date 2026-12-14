@@ -29,6 +29,12 @@ export type SignupRequest = z.infer<typeof SignupRequestSchema>;
 export const LoginRequestSchema = z.object({ email: EmailSchema, password: z.string().min(1).max(200) });
 export type LoginRequest = z.infer<typeof LoginRequestSchema>;
 
+export const ChangePasswordRequestSchema = z.object({
+  currentPassword: z.string().min(1).max(200),
+  newPassword: PasswordSchema,
+});
+export type ChangePasswordRequest = z.infer<typeof ChangePasswordRequestSchema>;
+
 export const UserSchema = z.object({ id: ObjectIdString, email: z.string(), createdAt: IsoDateTime });
 export type User = z.infer<typeof UserSchema>;
 
@@ -160,6 +166,15 @@ export const IncidentsResponseSchema = z.object({
   incidents: z.array(IncidentSchema),
   nextCursor: z.string().optional(),
 });
+
+/** The all-servers list needs the server's name on each row. */
+export const IncidentListItemSchema = IncidentSchema.extend({ serverName: z.string() });
+export type IncidentListItem = z.infer<typeof IncidentListItemSchema>;
+export const AllIncidentsResponseSchema = z.object({
+  incidents: z.array(IncidentListItemSchema),
+  nextCursor: z.string().optional(),
+});
+export type AllIncidentsResponse = z.infer<typeof AllIncidentsResponseSchema>;
 
 export const IncidentDetailSchema = z.object({
   incident: IncidentSchema,

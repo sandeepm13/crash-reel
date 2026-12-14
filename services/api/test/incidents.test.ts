@@ -250,3 +250,24 @@ describe("replay", () => {
     expect(times).toEqual([...times].sort());
   });
 });
+
+describe("incidents across servers", () => {
+  it("lists every incident of my servers with the server name, and nobody else's", async () => {
+    const me = await api.signup();
+    const other = await api.signup();
+    const a = await api.createServerDoc(me.userId, { name: "alpha" });
+    const b = await api.createServerDoc(me.userId, { name: "beta" });
+    const theirs = await api.createServerDoc(other.userId, { name: "gamma" });
+    await api.createIncident(a._id, { startedAt: new Date("2026-03-01T00:00:00Z") });
+    await api.createIncident(b._id, { startedAt: new Date("2026-03-02T00:00:00Z"), status: "resolved" });
+    await api.createIncident(theirs._id);
+    const all = await api.as(me.cookie).get("/api/incidents");
+    expect(all.status).toBe(200);
+    expect(all.body.incidents.map((i: { serverName: string }) => i.serverName)).toEqual(["beta", "alpha"]);
+    const open = await api.as(me.cookie).get("/api/incidents?status=open");
+    expect(open.body.incidents).toHaveLength(1);
+    const paged = await api.as(me.cookie).get("/api/incidents?limit=1");
+    expect(paged.body.incidents).toHaveLength(1);
+    expect(paged.body.nextCursor).toBeTruthy();
+  });
+});
