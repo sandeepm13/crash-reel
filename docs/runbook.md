@@ -15,7 +15,7 @@
 ## Worker: reports, AI and alerts
 
 - **Add or fix a diagnosis rule:** edit a file in `services/worker/rules/` (see
-  [diagnosis-rules.md](diagnosis-rules.md)) and restart the worker. A broken rule prints
+  [rules.md](diagnosis-rules.md)) and restart the worker. A broken rule prints
   `Invalid diagnosis rules:` with `file: field: problem` and the worker exits 1.
 - **Incident without a report:** if no rule matched, an `explain` job is waiting or running. Look
   for `daily limit reached` in the worker log (the user used their `AI_DAILY_LIMIT_PER_USER`), for

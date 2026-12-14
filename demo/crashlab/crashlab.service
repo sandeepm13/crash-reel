@@ -1,0 +1,21 @@
+# Installs crashlab as a systemd service on the demo VM (see scripts/demo.sh and demo/crashlab/README.md).
+# Restart=no on purpose: when a scenario kills it, it must stay dead so Blackbox can investigate.
+# MemoryMax makes the kernel OOM-kill /leak instead of taking down the whole VM.
+[Unit]
+Description=crashlab: demo app that misbehaves on purpose
+After=network.target
+
+[Service]
+Type=simple
+User=crashlab
+WorkingDirectory=/opt/crashlab
+ExecStart=/usr/bin/node /opt/crashlab/dist/main.js
+Environment=NODE_ENV=production
+Environment=CRASHLAB_PORT=5000
+Restart=no
+MemoryMax=512M
+# Not set on purpose, so /missing-env has something to complain about:
+# DATABASE_URL
+
+[Install]
+WantedBy=multi-user.target

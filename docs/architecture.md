@@ -78,3 +78,10 @@ All messages between services are Zod schemas under the `v1` namespace
 - Threshold incidents carry `rule` (`memory_high`, `disk_full`, `error_storm`, `cpu_high`), `lastBreachAt` and `trigger`; a partial unique index allows one open incident per server and rule.
 - `processedJobs` (1-day TTL) records finished batch jobs for idempotent retries.
 - Live log events carry at most 50 lines per batch: errors first, then the newest.
+
+## Local demo and tests
+
+- `npm run seed` fills a local database with a demo user (`demo@blackbox.local`), two servers with 24 hours of metrics and logs, and three incidents with reports (two from rules, one AI-style). It is safe to run again and refuses to run when `NODE_ENV=production`.
+- `make e2e` starts api, ingest, worker and web against a throwaway database, then runs a Playwright test in which a fake agent enrolls, streams for 60 seconds and sends an OOM crash; the test checks the live charts, the incident, the rule report, feedback and the replay.
+- `demo/crashlab` plus `scripts/demo.sh <scenario>` reproduce real failures on a VM (see its README).
+- Decisions are recorded in [adr/](adr/).

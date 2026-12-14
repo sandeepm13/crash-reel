@@ -271,6 +271,26 @@ describe("placeholders", () => {
     expect(report.whatHappened).toContain("STRIPE_SECRET_KEY");
   });
 
+  // The lines the crashlab demo app really logs (pino JSON), so the six demo scenarios stay covered.
+  it.each([
+    [
+      "missing_env_variable",
+      '{"level":60,"service":"crashlab","msg":"Missing required setting DATABASE_URL"}',
+      "DATABASE_URL",
+    ],
+    [
+      "db_unreachable",
+      '{"level":50,"service":"crashlab","msg":"MongoServerSelectionError: connect ECONNREFUSED 127.0.0.1:27017"}',
+      "MongoServerSelectionError",
+    ],
+  ])("%s matches what crashlab logs", (id, line, captured) => {
+    const ctx = ctxOf(bundle("service_failed", [check("service_logs", false, { errorLines: 1 }, line)]));
+    expect(winner(bundle("service_failed", [check("service_logs", false, { errorLines: 1 }, line)]))).toBe(
+      id,
+    );
+    expect(JSON.stringify(renderReport(matchRule(rule(id), ctx)!, ctx))).toContain(captured);
+  });
+
   it("reports the exact log lines that matched", () => {
     const ctx = ctxOf(FIXTURES.find((f) => f.rule === "port_already_in_use")!.bundle);
     const match = matchRule(rule("port_already_in_use"), ctx)!;
