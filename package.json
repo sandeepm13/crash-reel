@@ -25,6 +25,9 @@
     "agent:setup": "node scripts/agent.mjs setup",
     "prepare": "husky",
     "deps:install-redis": "node scripts/deps.mjs install-redis",
+    "seed": "npm run seed -w @blackbox/worker",
+    "e2e": "npm run e2e -w @blackbox/web",
+    "e2e:full": "node scripts/e2e-full.mjs",
     "schemas:export": "npm run schemas:export -w @blackbox/shared"
   },
   "lint-staged": {

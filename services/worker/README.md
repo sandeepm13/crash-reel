@@ -45,7 +45,7 @@ After a report is saved the worker publishes `report:ready` and queues the alert
 incident (unique index plus an id derived from the incident).
 
 **Rules** live in `rules/*.yaml` and are checked with Zod at startup; a broken file stops the worker
-with a message naming the file and the problem. See [docs/diagnosis-rules.md](../../docs/diagnosis-rules.md)
+with a message naming the file and the problem. See [docs/rules.md](../../docs/diagnosis-rules.md)
 for the format and how to add one. 12 crash rules and 5 metric rules ship. Highest confidence wins,
 then the rule with more conditions.
 
