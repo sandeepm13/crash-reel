@@ -1,9 +1,12 @@
 import { JOB_NAMES, QUEUES } from "@blackbox/shared";
-import type { BatchJobData, DiscoveryJobData, Queues } from "@blackbox/shared/server";
+import type { BatchJobData, DiscoveryJobData, EvidenceJobData, Queues } from "@blackbox/shared/server";
 import { Worker, type Job } from "bullmq";
 import type { Redis } from "ioredis";
+import { processAlerts, type AlertsJobData } from "./alerts.js";
 import { processBatch, processDiscovery, processOfflineCheck } from "./batches.js";
 import type { JobContext } from "./context.js";
+import { processEvidence, processThresholdReport, type ThresholdReportJobData } from "./evidence.js";
+import { processExplain, type ExplainJobData } from "./explain.js";
 
 export const OFFLINE_CHECK_JOB = "offline-check";
 export const OFFLINE_CHECK_EVERY_MS = 30_000;
@@ -18,6 +21,17 @@ async function handleBatchesJob(ctx: JobContext, job: Job): Promise<unknown> {
       return processOfflineCheck(ctx);
     default:
       throw new Error(`unknown job name "${job.name}" on the batches queue`);
+  }
+}
+
+async function handleEvidenceJob(ctx: JobContext, job: Job): Promise<unknown> {
+  switch (job.name) {
+    case JOB_NAMES.evidence:
+      return processEvidence(ctx, job.id ?? `anon-${job.timestamp}`, job.data as EvidenceJobData);
+    case JOB_NAMES.thresholdReport:
+      return processThresholdReport(ctx, job.data as ThresholdReportJobData);
+    default:
+      throw new Error(`unknown job name "${job.name}" on the evidence queue`);
   }
 }
 
@@ -58,23 +72,32 @@ export async function startWorkers(
     { name: OFFLINE_CHECK_JOB },
   );
 
-  const batches = instrument(
-    new Worker(
-      QUEUES.batches,
-      async (job) => {
-        const end = ctx.metrics.jobSeconds.startTimer({ queue: job.queueName, name: job.name });
-        try {
-          return await handleBatchesJob(ctx, job);
-        } finally {
-          end();
-        }
-      },
-      { connection, prefix: options.prefix, concurrency: options.concurrency },
-    ),
-    ctx,
-  );
+  const start = (queue: string, handle: (job: Job) => Promise<unknown>, concurrency: number) =>
+    instrument(
+      new Worker(
+        queue,
+        async (job) => {
+          const end = ctx.metrics.jobSeconds.startTimer({ queue: job.queueName, name: job.name });
+          try {
+            return await handle(job);
+          } finally {
+            end();
+          }
+        },
+        { connection, prefix: options.prefix, concurrency },
+      ),
+      ctx,
+    );
+
+  const workers = [
+    start(QUEUES.batches, (job) => handleBatchesJob(ctx, job), options.concurrency),
+    start(QUEUES.evidence, (job) => handleEvidenceJob(ctx, job), Math.min(options.concurrency, 5)),
+    // The AI is slow and costs money: a small pool is plenty.
+    start(QUEUES.explain, (job) => processExplain(ctx, job.data as ExplainJobData), 2),
+    start(QUEUES.alerts, (job) => processAlerts(ctx, job.data as AlertsJobData), 5),
+  ];
   return {
     // close() waits for jobs in progress to finish, which is the graceful part of shutdown.
-    close: () => batches.close(),
+    close: async () => void (await Promise.all(workers.map((w) => w.close()))),
   };
 }

@@ -1,0 +1,27 @@
+id: disk_full_general
+title: "{{target}} stopped because the disk is full"
+appliesTo: crash
+confidence: medium
+when:
+  - check_failed: disk
+  - fact: disk.maxUsedPct
+    op: ">="
+    value: 90
+whatHappened: >-
+  The disk on {{disk.maxUsedMount}} is {{disk.maxUsedPct}}% full. Programs that can't write
+  files fail, and {{target}} stopped.
+why:
+  - "The disk on {{disk.maxUsedMount}} is {{disk.maxUsedPct}}% full."
+  - "The biggest folder is {{biggest_folder}} ({{disk.biggestFolderMb}} MB)."
+fixNow:
+  - text: "See what takes the space inside the biggest folder."
+    command: "sudo du -xh -d 1 {{biggest_folder}} | sort -h | tail -15"
+  - text: "Shrink the system journal to 200 MB."
+    command: "sudo journalctl --vacuum-size=200M"
+  - text: "Remove downloaded package files you no longer need."
+    command: "sudo apt-get clean"
+  - text: "Start the service again once there is free space."
+    command: "sudo systemctl restart {{target}}"
+prevent: >-
+  Make sure every log file is rotated (logrotate), delete old backups and build artifacts on
+  a schedule, and get an alert when the disk passes 80% so you have time to act.

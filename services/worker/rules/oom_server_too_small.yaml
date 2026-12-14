@@ -1,0 +1,30 @@
+# Memory is still nearly full even after the kernel killed something: the server simply
+# does not have enough memory for what runs on it.
+id: oom_server_too_small
+title: "{{target}} was killed because the server is out of memory"
+appliesTo: crash
+confidence: high
+when:
+  - crash_kind_is: [oom_kill, service_failed, container_exit]
+  - log_contains: 'Killed process \d+ \((?<victim>[^)]+)\)'
+    in: [kernel_log]
+  - fact: memory.usedPct
+    op: ">="
+    value: 80
+whatHappened: >-
+  The server ran out of memory and Linux stopped {{victim}} to keep running. Even after
+  that, memory is still {{memory.usedPct}}% full.
+why:
+  - "The kernel log shows Linux killed {{victim}} because no memory was left."
+  - "After the kill, memory is still {{memory.usedPct}}% used with only {{memory.availableMb}} MB free, out of {{memory.totalMb}} MB in total."
+  - "The biggest user of memory right now is {{memory.topProcess}} ({{memory.topProcessMemMb}} MB). Together, the programs on this server need more memory than it has."
+fixNow:
+  - text: "See which programs use the most memory."
+    command: "ps aux --sort=-%mem | head -10"
+  - text: "Start the service again once some memory is free."
+    command: "sudo systemctl restart {{target}}"
+  - text: "If the server has no swap, add a 2 GB swap file as a safety net."
+    command: "sudo fallocate -l 2G /swapfile && sudo chmod 600 /swapfile && sudo mkswap /swapfile && sudo swapon /swapfile"
+prevent: >-
+  Move to a server with more memory, or move some programs (for example the database) to
+  their own server. Set memory limits on each service so one of them can't starve the rest.

@@ -1,0 +1,23 @@
+id: nginx_config_error
+title: "nginx is down because of a mistake in its config"
+appliesTo: crash
+confidence: high
+when:
+  - check_failed: config_check
+  - fact: config_check.nginxConfigOk
+    op: "=="
+    value: false
+whatHappened: >-
+  nginx refused to start because one of its configuration files has an error, so your
+  website is offline.
+why:
+  - "nginx's own config test fails with: {{nginx_error}}"
+  - "nginx checks all of its config when it starts or reloads and stops at the first mistake."
+fixNow:
+  - text: "Run the config test to see the file and line number with the problem."
+    command: "sudo nginx -t"
+  - text: "Fix that line (or undo your last change), test again, then start nginx."
+    command: "sudo nginx -t && sudo systemctl restart nginx"
+prevent: >-
+  Always run "sudo nginx -t" before reloading nginx, and keep your config in git so you can
+  see and undo changes.

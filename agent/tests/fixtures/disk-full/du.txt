@@ -1,5 +1,11 @@
-21474836	/var/lib
-1048576	/var/log
+24	/var/tmp
+20480	/var/cache/apt
 20480	/var/cache
-4	/var/tmp
-22544000	/var
+1048576	/var/log/journal
+1048576	/var/log
+18874368	/var/lib/docker/containers
+1572864	/var/lib/docker/overlay2
+20447232	/var/lib/docker
+204800	/var/lib/apt
+20971520	/var/lib
+22040600	/var

@@ -12,6 +12,12 @@ export function redisKeys(prefix: string = DEFAULT_REDIS_PREFIX) {
     apiKey: (keyHash: string) => `${prefix}:apikey:${keyHash}`,
     rateLimit: (scope: string, id: string) => `${prefix}:rl:${scope}:${id}`,
     /** Worker rolling windows for threshold rules. */
+    /** AI calls made by one user on one UTC day (YYYYMMDD). */
+    aiCalls: (userId: string, day: string) => `${prefix}:ai:${userId}:${day}`,
+    /** Alerts sent to one user in one hour bucket. */
+    alertsPerHour: (userId: string) => `${prefix}:alerts:hour:${userId}`,
+    /** Marks that one incident's alert reached one channel, so a retry doesn't repeat it. */
+    alertSent: (incidentId: string, channelId: string) => `${prefix}:alerts:sent:${incidentId}:${channelId}`,
     window: (metric: string, serverId: string) => `${prefix}:win:${metric}:${serverId}`,
   };
 }

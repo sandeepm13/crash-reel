@@ -103,6 +103,36 @@ export interface ReportDoc extends v1.ReportContent {
   feedback?: v1.Feedback & { at: Date };
 }
 
+/** Where alerts go. The target (webhook URL or email address) is stored encrypted. */
+export interface AlertChannelDoc {
+  _id: ObjectId;
+  userId: ObjectId;
+  type: "discord" | "slack" | "email";
+  name: string;
+  enabled: boolean;
+  /** AES-256-GCM, see secrets.ts. Decrypted only at the moment of sending. */
+  target: string;
+  createdAt: Date;
+}
+
+/** Maps a stored report to the wire shape. */
+export function reportToContract(doc: ReportDoc): v1.Report {
+  return {
+    id: doc._id.toHexString(),
+    incidentId: doc.incidentId.toHexString(),
+    source: doc.source,
+    ...(doc.ruleId ? { ruleId: doc.ruleId } : {}),
+    confidence: doc.confidence,
+    createdAt: doc.createdAt.toISOString(),
+    whatHappened: doc.whatHappened,
+    why: doc.why,
+    evidenceLines: doc.evidenceLines,
+    fixNow: doc.fixNow,
+    prevent: doc.prevent,
+    ...(doc.feedback ? { feedback: { ...doc.feedback, at: doc.feedback.at.toISOString() } } : {}),
+  };
+}
+
 /** Maps a stored incident to the wire shape (ids as hex strings, ISO times). */
 export function incidentToContract(doc: IncidentDoc): v1.Incident {
   return {

@@ -10,3 +10,5 @@ export * from "./redis-keys.js";
 export * from "./queues.js";
 // Re-exported so services get pino-http's `req.log` typing without importing it themselves.
 export type { HttpLogger } from "pino-http";
+export * from "./secrets.js";
+export * from "./redact.js";

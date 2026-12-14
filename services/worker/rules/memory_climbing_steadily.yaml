@@ -1,0 +1,22 @@
+id: memory_climbing_steadily
+title: "Memory is climbing steadily (likely a memory leak)"
+appliesTo: threshold
+confidence: high
+when:
+  - incident_rule_is: memory_high
+  - metric_rising: memUsedPct
+    min_per_minute: 0.5
+whatHappened: >-
+  Memory use has risen steadily over the last minutes and is now at {{value}}%. If it keeps
+  going, the server will run out and Linux will start killing programs.
+why:
+  - "Memory went up at a steady pace instead of jumping once. That pattern usually means a program keeps memory it no longer needs (a leak)."
+  - "Memory is at {{value}}%, above the 90% warning line."
+fixNow:
+  - text: "Find the program whose memory keeps growing (run it twice a minute apart)."
+    command: "ps aux --sort=-%mem | head -10"
+  - text: "Restarting that program frees its memory for now (replace the name)."
+    command: "sudo systemctl restart <service>"
+prevent: >-
+  Have the app's developers look for a memory leak, and set MemoryMax= on its systemd unit so
+  a leak restarts one app instead of hurting the whole server.

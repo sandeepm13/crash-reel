@@ -1,0 +1,19 @@
+id: cpu_saturated
+title: "The CPU has been maxed out for 5 minutes"
+appliesTo: threshold
+confidence: medium
+when:
+  - incident_rule_is: cpu_high
+whatHappened: >-
+  The CPU has been above 95% for more than 5 minutes (now {{value}}%). Everything on the
+  server becomes slow.
+why:
+  - "CPU use stayed above 95% for 5 minutes and is at {{value}}%."
+fixNow:
+  - text: "See which programs use the most CPU."
+    command: "ps aux --sort=-%cpu | head -10"
+  - text: "Watch it live (press q to quit)."
+    command: "top -o %CPU"
+prevent: >-
+  If one program is stuck in a loop, fix or restart it. If the server is simply busy, move to
+  a bigger one or spread the work out.

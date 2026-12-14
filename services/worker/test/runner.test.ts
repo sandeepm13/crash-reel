@@ -1,12 +1,19 @@
 import type { v1 } from "@blackbox/shared";
 import { JOB_NAMES } from "@blackbox/shared";
-import { COLLECTIONS } from "@blackbox/shared/server";
+import {
+  COLLECTIONS,
+  encryptSecret,
+  type AlertChannelDoc,
+  type IncidentDoc,
+  type ReportDoc,
+  type ServerDoc,
+} from "@blackbox/shared/server";
 import { readFixture, testConnections } from "@blackbox/shared/testing";
 import { Redis } from "ioredis";
 import { ObjectId } from "mongodb";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { startWorkers, type RunningWorkers } from "../src/jobs/runner.js";
-import { createWorld, insertServer, type TestWorld } from "./helpers.js";
+import { ALERT_KEY, createWorld, insertServer, type TestWorld } from "./helpers.js";
 
 let world: TestWorld;
 let workers: RunningWorkers;
@@ -40,6 +47,38 @@ describe("BullMQ wiring", () => {
     await expect
       .poll(() => metrics.countDocuments({ "meta.serverId": new ObjectId(serverId) }), { timeout: 10_000 })
       .toBe(2);
+  });
+
+  it("runs the whole chain: evidence job -> incident -> rule report -> alert", async () => {
+    const serverId = await insertServer(world, "online");
+    const server = (await world.ctx.db
+      .collection<ServerDoc>(COLLECTIONS.servers)
+      .findOne({ _id: new ObjectId(serverId) }))!;
+    await world.ctx.db.collection<AlertChannelDoc>(COLLECTIONS.alertChannels).insertOne({
+      _id: new ObjectId(),
+      userId: server.userId,
+      type: "discord",
+      name: "ops",
+      enabled: true,
+      target: encryptSecret("https://discord.com/api/webhooks/9/chain", ALERT_KEY),
+      createdAt: new Date(),
+    });
+    const bundle = {
+      ...(readFixture("evidence-oom-kill.json") as v1.EvidenceBundle),
+      serverId,
+      receivedAt: new Date().toISOString(),
+    };
+    await world.queues.evidence.add(JOB_NAMES.evidence, bundle, { jobId: `evidence-${serverId}-1` });
+
+    await expect.poll(() => world.delivered.length, { timeout: 15_000 }).toBe(1);
+    const incident = (await world.ctx.db
+      .collection<IncidentDoc>(COLLECTIONS.incidents)
+      .findOne({ serverId: server._id }))!;
+    const report = await world.ctx.db
+      .collection<ReportDoc>(COLLECTIONS.reports)
+      .findOne({ incidentId: incident._id });
+    expect(report).toMatchObject({ source: "rule", ruleId: "oom_memory_leak" });
+    expect(world.delivered[0]!.target.address).toBe("https://discord.com/api/webhooks/9/chain");
   });
 
   it("schedules the offline check every 30 s", async () => {

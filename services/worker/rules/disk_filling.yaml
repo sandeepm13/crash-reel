@@ -1,0 +1,21 @@
+id: disk_filling
+title: "The disk is almost full"
+appliesTo: threshold
+confidence: medium
+when:
+  - incident_rule_is: disk_full
+whatHappened: >-
+  The disk is {{value}}% full. When it reaches 100%, apps and databases fail to write and
+  usually crash.
+why:
+  - "Disk use passed 95% and is at {{value}}%."
+fixNow:
+  - text: "See which folders take the most space."
+    command: "sudo du -xh -d 2 / 2>/dev/null | sort -h | tail -15"
+  - text: "Shrink the system journal to 200 MB."
+    command: "sudo journalctl --vacuum-size=200M"
+  - text: "Remove downloaded package files you no longer need."
+    command: "sudo apt-get clean"
+prevent: >-
+  Rotate every log file, delete old backups on a schedule, and add disk space before it gets
+  tight.

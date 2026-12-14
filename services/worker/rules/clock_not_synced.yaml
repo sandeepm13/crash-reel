@@ -1,0 +1,25 @@
+id: clock_not_synced
+title: "The server clock is wrong, which can break {{target}}"
+appliesTo: crash
+confidence: medium
+when:
+  - check_failed: clock
+  - fact: clock.synchronized
+    op: "=="
+    value: false
+whatHappened: >-
+  {{target}} stopped, and the server's clock is not synchronised with internet time. A wrong
+  clock breaks HTTPS, logins and anything that checks dates.
+why:
+  - "The server says its clock is not synchronised (time sync is {{clock.ntpService}})."
+  - "Security certificates and login tokens are only valid for certain dates, so a clock that's off makes them look invalid."
+fixNow:
+  - text: "Turn on automatic time sync."
+    command: "sudo timedatectl set-ntp true"
+  - text: "Check that the clock is now synchronised."
+    command: "timedatectl status"
+  - text: "Start the service again."
+    command: "sudo systemctl restart {{target}}"
+prevent: >-
+  Keep time sync (systemd-timesyncd or chrony) enabled, and make sure the firewall allows
+  outgoing NTP (UDP port 123).

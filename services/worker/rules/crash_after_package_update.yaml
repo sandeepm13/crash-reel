@@ -1,0 +1,25 @@
+id: crash_after_package_update
+title: "{{target}} crashed soon after a package update"
+appliesTo: crash
+confidence: medium
+when:
+  - crash_kind_is: [service_failed, container_exit]
+  - fact: recent_changes.packagesChanged24h
+    op: ">="
+    value: 1
+whatHappened: >-
+  {{target}} stopped, and in the last 24 hours {{recent_changes.packagesChanged24h}} package(s)
+  were installed or updated. The update may have broken it.
+why:
+  - "These packages changed recently: {{packages}}."
+  - "{{target}} exited (code {{exit_code}}) after those changes. A new version of a library or runtime can break an app that worked before."
+fixNow:
+  - text: "See exactly what was installed or upgraded."
+    command: "grep -E ' (install|upgrade) ' /var/log/dpkg.log | tail -20"
+  - text: "Read the service's last log lines for the real error."
+    command: "sudo journalctl -u {{target}} -n 50 --no-pager"
+  - text: "If an update broke it, put back the previous version (apt install name=version), then start the service again."
+    command: "sudo systemctl restart {{target}}"
+prevent: >-
+  Test updates on a staging server first, and pin the versions of critical packages
+  (apt-mark hold) until you have checked them.
