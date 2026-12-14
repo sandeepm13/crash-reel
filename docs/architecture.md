@@ -71,3 +71,10 @@ All messages between services are Zod schemas under the `v1` namespace
 - Discovery jobs share the `batches` queue with metric batches, under the job name `discovery`.
 - The Python agent validates against JSON Schema copies in `agent/schemas/`, generated with
   `npm run schemas:export`; `npm run lint` fails if they are stale.
+
+## Storage notes
+
+- `logs` documents also carry `sev` (debug 0 .. fatal 4), so "this level and above" is one indexed `$gte`.
+- Threshold incidents carry `rule` (`memory_high`, `disk_full`, `error_storm`, `cpu_high`), `lastBreachAt` and `trigger`; a partial unique index allows one open incident per server and rule.
+- `processedJobs` (1-day TTL) records finished batch jobs for idempotent retries.
+- Live log events carry at most 50 lines per batch: errors first, then the newest.

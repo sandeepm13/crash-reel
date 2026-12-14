@@ -13,6 +13,7 @@ npm install
 cp .env.example .env                  # safe fake values for local dev
 npm run deps:install-redis            # Windows only, once: unpacks Memurai (Redis 7 API) into .tools/
 npm run deps                          # starts mongod + Redis as local background processes
+npm run db:setup -w @blackbox/worker  # collections and indexes (safe to re-run)
 npm run dev                           # api :4000, ingest :4100, worker :9464, crashlab :5000, web :3000
 ```
 

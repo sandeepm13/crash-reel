@@ -11,6 +11,8 @@ export function redisKeys(prefix: string = DEFAULT_REDIS_PREFIX) {
     /** Cached API key lookup: value is the server id, or "-" for "no such key". */
     apiKey: (keyHash: string) => `${prefix}:apikey:${keyHash}`,
     rateLimit: (scope: string, id: string) => `${prefix}:rl:${scope}:${id}`,
+    /** Worker rolling windows for threshold rules. */
+    window: (metric: string, serverId: string) => `${prefix}:win:${metric}:${serverId}`,
   };
 }
 export type RedisKeys = ReturnType<typeof redisKeys>;
