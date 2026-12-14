@@ -24,6 +24,10 @@ Routes: `/login`, `/signup`, `/app` (overview), `/app/servers`, `/app/servers/ne
 
 Data: `src/lib/api/` (typed client that checks every answer against the shared Zod schema, plus TanStack Query hooks) and `src/lib/live.ts` (one shared Socket.IO connection, `useLiveServer(id)` merges events into the query cache). Shortcuts: `g o`, `g s`, `g i`, `g ,` to jump, `/` to focus log search.
 
+## Incident report and replay
+
+`/app/incidents/[id]` shows the plain-English report on the left and the replay on the right (stacked on phones). The replay keeps its playhead in refs and moves it with `requestAnimationFrame`: charts, scrubber and clock are updated through `style.transform`, and React re-renders only when the whole second changes (processes and log panels). The area after the playhead is dimmed to "reveal" the data, and the crash is a red line plus a short red flash (skipped with reduced motion). Hovering an evidence line marks that moment in the charts and logs; clicking it jumps there. `?t=` (ISO time, epoch seconds or milliseconds) sets the start. Keys: Space play or pause, arrows move 5 s, Shift plus arrows 1 minute, Home and End. Pure helpers are in `src/lib/replay-math.ts` with unit tests.
+
 Tests: `npm run e2e -w @blackbox/web` runs Playwright against `next dev` on port 3100 with the api mocked in the browser (uses Edge; set `PW_CHANNEL=chrome` elsewhere).
 
 ## Design rules

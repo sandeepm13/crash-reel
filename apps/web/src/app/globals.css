@@ -129,3 +129,16 @@ body {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* The brief red flash when the replay reaches the crash. Skipped entirely with reduced motion. */
+@keyframes crash-flash {
+  from {
+    opacity: 0.45;
+  }
+  to {
+    opacity: 0;
+  }
+}
+.crash-flash {
+  animation: crash-flash 0.8s ease-out 1;
+}
