@@ -15,6 +15,16 @@ npm run build -w @blackbox/web && npm run start -w @blackbox/web   # production 
 
 - `NEXT_PUBLIC_APP_NAME` display name (default Blackbox).
 - `NEXT_PUBLIC_GITHUB_URL` optional; shows a "View the source" button when set.
+- `NEXT_PUBLIC_API_URL` where the browser connects Socket.IO (default `http://localhost:4000`).
+- `API_ORIGIN` where Next forwards `/api/*` (default `http://localhost:4000`). One origin means the session cookie is first-party.
+
+## The signed-in app
+
+Routes: `/login`, `/signup`, `/app` (overview), `/app/servers`, `/app/servers/new` (onboarding), `/app/servers/[id]` (Overview, Services, Logs, Incidents, Settings tabs), `/app/incidents`, `/app/settings`. `src/proxy.ts` sends visitors without a session cookie to `/login`; the api is the real authority.
+
+Data: `src/lib/api/` (typed client that checks every answer against the shared Zod schema, plus TanStack Query hooks) and `src/lib/live.ts` (one shared Socket.IO connection, `useLiveServer(id)` merges events into the query cache). Shortcuts: `g o`, `g s`, `g i`, `g ,` to jump, `/` to focus log search.
+
+Tests: `npm run e2e -w @blackbox/web` runs Playwright against `next dev` on port 3100 with the api mocked in the browser (uses Edge; set `PW_CHANNEL=chrome` elsewhere).
 
 ## Design rules
 

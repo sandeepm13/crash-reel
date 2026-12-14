@@ -54,6 +54,7 @@
 
   --ease-bb: var(--bb-ease);
   --animate-heartbeat: heartbeat 2s var(--bb-ease) infinite;
+  --animate-heartbeat-once: heartbeat 1.2s var(--bb-ease) 1 both;
   --animate-shimmer: shimmer 1.6s linear infinite;
 
   @keyframes heartbeat {

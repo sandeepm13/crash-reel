@@ -47,6 +47,14 @@ const OPERATIONS: Operation[] = [
     response: v1.UserSchema,
   },
   { method: "post", path: "/auth/logout", tag: "Auth", summary: "Sign out", auth: false, status: 204 },
+  {
+    method: "post",
+    path: "/auth/password",
+    tag: "Auth",
+    summary: "Change your password",
+    body: v1.ChangePasswordRequestSchema,
+    status: 204,
+  },
   { method: "get", path: "/auth/me", tag: "Auth", summary: "The signed-in user", response: v1.UserSchema },
   {
     method: "get",
@@ -115,6 +123,14 @@ const OPERATIONS: Operation[] = [
     summary: "A server's incidents",
     query: v1.IncidentsQuerySchema,
     response: v1.IncidentsResponseSchema,
+  },
+  {
+    method: "get",
+    path: "/incidents",
+    tag: "Incidents",
+    summary: "Incidents across all your servers",
+    query: v1.IncidentsQuerySchema,
+    response: v1.AllIncidentsResponseSchema,
   },
   {
     method: "get",

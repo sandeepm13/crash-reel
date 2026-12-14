@@ -82,6 +82,34 @@ export function incidentsRouter({ stores, now }: IncidentsDeps): { perServer: Ro
     });
   });
 
+  byId.get("/", async (_req, res) => {
+    const query = v1.IncidentsQuerySchema.parse(_req.query);
+    const servers = await stores.servers
+      .find({ userId: currentUser(res.locals) }, { projection: { _id: 1, name: 1 } })
+      .toArray();
+    const names = new Map(servers.map((s) => [s._id.toHexString(), s.name]));
+    const filter: Filter<IncidentDoc> = { serverId: { $in: servers.map((s) => s._id) } };
+    if (query.status) filter.status = query.status;
+    const finalFilter = query.cursor
+      ? { $and: [filter, olderThan("startedAt", decodeCursor(query.cursor))] }
+      : filter;
+    const rows = await stores.incidents
+      .find(finalFilter)
+      .sort({ startedAt: -1, _id: -1 })
+      .limit(query.limit + 1)
+      .toArray();
+    const page = rows.slice(0, query.limit);
+    const last = page.at(-1);
+    const response: v1.AllIncidentsResponse = {
+      incidents: page.map((i) => ({
+        ...incidentToContract(i),
+        serverName: names.get(i.serverId.toHexString()) ?? "",
+      })),
+      ...(rows.length > query.limit && last ? { nextCursor: encodeCursor(last.startedAt, last._id) } : {}),
+    };
+    res.json(response);
+  });
+
   byId.get("/:id", async (req, res) => {
     const { incident, server } = await ownedIncident(stores, currentUser(res.locals), req.params.id);
     const [report, evidence] = await Promise.all([
