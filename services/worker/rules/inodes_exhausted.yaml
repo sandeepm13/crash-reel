@@ -1,0 +1,23 @@
+# The disk has space left but no free inodes: too many tiny files.
+id: inodes_exhausted
+title: "{{target}} stopped: too many files on the disk"
+appliesTo: crash
+confidence: high
+when:
+  - fact: inodes.maxUsedPct
+    op: ">="
+    value: 95
+whatHappened: >-
+  The disk on {{inodes.maxUsedMount}} can't hold any more files, even though it may still have
+  free space. {{target}} could not create a file and stopped.
+why:
+  - "Every file needs an entry called an inode, and {{inodes.maxUsedPct}}% of them are used on {{inodes.maxUsedMount}}."
+  - "This usually happens when a program creates millions of tiny files: sessions, cache entries or mail queues."
+fixNow:
+  - text: "Find the folders with the most files."
+    command: "sudo find {{inodes.maxUsedMount}} -xdev -type f | cut -d/ -f2-4 | sort | uniq -c | sort -rn | head -15"
+  - text: "After deleting old files in the folder you found, start the service again."
+    command: "sudo systemctl restart {{target}}"
+prevent: >-
+  Clean up old session and cache files on a schedule (for example with systemd-tmpfiles),
+  and fix the program that leaves them behind.

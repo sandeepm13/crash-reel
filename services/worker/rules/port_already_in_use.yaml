@@ -1,0 +1,22 @@
+id: port_already_in_use
+title: "{{target}} could not start: its port is already taken"
+appliesTo: crash
+confidence: high
+when:
+  - log_contains: 'EADDRINUSE|[Aa]ddress already in use|bind\(\) to \S+ failed'
+    in: [service_logs]
+whatHappened: >-
+  {{target}} tried to start but another program is already using its network port
+  ({{port}}), so it gave up.
+why:
+  - "The service's log says the address is already in use."
+  - "Port {{port}} is currently held by {{port_process}}."
+  - "This often happens when an old copy of the app is still running, or two apps are set to the same port."
+fixNow:
+  - text: "See which program holds the port."
+    command: "sudo ss -ltnp 'sport = :{{port}}'"
+  - text: "Stop that program if it's an old copy, then start the service again."
+    command: "sudo systemctl restart {{target}}"
+prevent: >-
+  Run every app as a systemd service (never by hand in a terminal) so only one copy runs, and
+  give each app its own port in its config.

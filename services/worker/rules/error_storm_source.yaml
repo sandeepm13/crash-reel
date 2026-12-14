@@ -1,0 +1,16 @@
+id: error_storm_source
+title: "A burst of errors from {{source}}"
+appliesTo: threshold
+confidence: medium
+when:
+  - incident_rule_is: error_storm
+whatHappened: >-
+  {{source}} wrote {{value}} error lines in one minute. Something is failing over and over.
+why:
+  - "More than 50 error lines a minute came from {{source}}."
+fixNow:
+  - text: "Read the latest errors from that source."
+    command: "sudo journalctl -u {{source}} -p err --since '-10min' --no-pager | tail -50"
+prevent: >-
+  Fix the error the log repeats, and make retries wait longer each time so a failure can't
+  flood the logs.

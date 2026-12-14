@@ -11,12 +11,34 @@ import {
 import { readFixture, testConnections, uniqueName } from "@blackbox/shared/testing";
 import { Redis } from "ioredis";
 import { MongoClient, ObjectId } from "mongodb";
+import { createMockExplainer, type ExplainInput, type ExplainResult } from "../src/ai/explainer.js";
+import type { Target } from "../src/alerts/deliver.js";
+import type { AlertMessage } from "../src/alerts/format.js";
+import { loadRules } from "../src/diagnosis/loader.js";
+import { fileURLToPath } from "node:url";
 import { setupDatabase } from "../src/db/setup.js";
 import type { JobContext } from "../src/jobs/context.js";
 import type { LivePublisher } from "../src/live/publisher.js";
 import { createWorkerMetrics } from "../src/worker-metrics.js";
 
+export const ALERT_KEY = Buffer.alloc(32, 7);
+export interface Delivery {
+  target: Target;
+  message: AlertMessage;
+  severity: v1.Severity;
+}
+
+/** Fakes the network edges (AI and alert delivery); tests replace the behaviour per case. */
+export interface Hooks {
+  explain: (input: ExplainInput) => Promise<ExplainResult>;
+  deliver: (delivery: Delivery) => Promise<void>;
+}
+
 export interface TestWorld {
+  hooks: Hooks;
+  resetHooks: () => void;
+  explained: ExplainInput[];
+  delivered: Delivery[];
   ctx: JobContext;
   events: v1.LiveEvent[];
   mongo: MongoClient;
@@ -34,6 +56,14 @@ export async function createWorld(): Promise<TestWorld> {
   const keys = redisKeys(uniqueName("w"));
   const queues = createQueues(redis, keys.bullPrefix);
   const events: v1.LiveEvent[] = [];
+  const explained: ExplainInput[] = [];
+  const delivered: Delivery[] = [];
+  const mock = createMockExplainer();
+  const hooks: Hooks = {
+    explain: async (input) => (explained.push(input), mock.explain(input)),
+    deliver: async (d) => void delivered.push(d),
+  };
+  const defaultHooks = { ...hooks };
   const live: LivePublisher = {
     async publish(event) {
       events.push(v1.LiveEventSchema.parse(event)); // the same contract check as production
@@ -48,9 +78,22 @@ export async function createWorld(): Promise<TestWorld> {
     logger: createLogger("worker", "silent"),
     now: () => new Date(),
     offlineAfterSeconds: 60,
+    queues,
+    rules: loadRules(fileURLToPath(new URL("../rules", import.meta.url))),
+    ai: { explainer: { explain: (input) => hooks.explain(input) }, dailyLimitPerUser: 20 },
+    alerts: {
+      key: ALERT_KEY,
+      publicUrl: "https://blackbox.test",
+      perHourPerUser: 10,
+      deliver: (target, message, severity) => hooks.deliver({ target, message, severity }),
+    },
   };
   return {
     ctx,
+    hooks,
+    resetHooks: () => void Object.assign(hooks, defaultHooks),
+    explained,
+    delivered,
     events,
     mongo,
     queues,

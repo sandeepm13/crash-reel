@@ -1,0 +1,19 @@
+id: memory_high
+title: "Memory is almost full"
+appliesTo: threshold
+confidence: medium
+when:
+  - incident_rule_is: memory_high
+whatHappened: >-
+  Memory use reached {{value}}% and stayed above 90% for over a minute. Programs may slow
+  down or be killed.
+why:
+  - "Memory has been above 90% for more than a minute and is at {{value}}%."
+fixNow:
+  - text: "See which programs use the most memory."
+    command: "ps aux --sort=-%mem | head -10"
+  - text: "Check memory and swap."
+    command: "free -m"
+prevent: >-
+  Give the server more memory, or move a heavy program (often the database) elsewhere, and set
+  memory limits on your services.

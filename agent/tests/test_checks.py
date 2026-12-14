@@ -153,7 +153,8 @@ def test_full_disk_lists_the_biggest_folders() -> None:
     out = check_disk(ctx(runner))
     assert not out.ok
     assert out.facts["maxUsedPct"] == 100 and out.facts["maxUsedMount"] == "/"
-    assert out.facts["biggestFolder"] == "/var/lib" and out.facts["biggestFolderMb"] == 20971
+    assert out.facts["biggestFolder"] == "/var/lib/docker/containers"
+    assert out.facts["biggestFolderMb"] == 18432
     assert "/var/lib" in out.raw
 
 

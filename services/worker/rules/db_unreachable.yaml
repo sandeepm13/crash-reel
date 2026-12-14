@@ -1,0 +1,24 @@
+id: db_unreachable
+title: "{{target}} crashed because it couldn't reach its database"
+appliesTo: crash
+confidence: high
+when:
+  - log_contains: '(?<db_error>MongoNetworkError|MongoServerSelectionError|ECONNREFUSED [\w.:\[\]-]+:(?:5432|3306|27017|6379)|could not connect to server|connection to server at .{0,80} failed|Can.t connect to (?:local )?MySQL server|Redis connection .{0,40}(?:failed|refused)|Connection refused.{0,40}(?:postgres|mysql|mongo|redis))'
+    in: [service_logs]
+    ignore_case: true
+whatHappened: >-
+  {{target}} tried to connect to its database, the database didn't answer, and the app
+  stopped.
+why:
+  - "The service's log shows a database connection error: {{db_error}}."
+  - "Either the database is down, it's on a different address or port, or a firewall blocks it."
+fixNow:
+  - text: "Check whether the database services on this server are running."
+    command: "systemctl list-units --type=service --state=failed,running | grep -Ei 'postgres|mysql|mariadb|mongo|redis'"
+  - text: "Read the database's own log for errors (replace the name if yours is different)."
+    command: "sudo journalctl -u postgresql --since '-30min' --no-pager | tail -50"
+  - text: "Once the database is up, start the app again."
+    command: "sudo systemctl restart {{target}}"
+prevent: >-
+  Make the app retry the database connection for a while instead of exiting at once, start
+  it after the database (After= and Wants= in its unit file), and monitor the database too.

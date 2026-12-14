@@ -1,0 +1,30 @@
+# Docker keeps every container's output in an ever-growing JSON file unless told otherwise.
+id: disk_full_docker_logs
+title: "Disk full: Docker container logs filled it up"
+appliesTo: crash
+confidence: high
+when:
+  - check_failed: disk
+  - fact: disk.maxUsedPct
+    op: ">="
+    value: 90
+  - log_contains: "/var/lib/docker/containers"
+    in: [disk]
+whatHappened: >-
+  The disk on {{disk.maxUsedMount}} is {{disk.maxUsedPct}}% full, so {{target}} could not
+  write what it needed and stopped. Most of the space is Docker container logs.
+why:
+  - "The disk on {{disk.maxUsedMount}} is {{disk.maxUsedPct}}% full."
+  - "The biggest folder is {{biggest_folder}} ({{disk.biggestFolderMb}} MB). That is where Docker keeps the output of every container."
+  - "By default Docker never deletes these logs, so a chatty container slowly fills the disk."
+fixNow:
+  - text: "See which container's log is the biggest."
+    command: "sudo du -h -d 1 /var/lib/docker/containers | sort -h | tail -5"
+  - text: "Empty the container log files (the containers keep running)."
+    command: "sudo sh -c 'truncate -s 0 /var/lib/docker/containers/*/*-json.log'"
+  - text: "Start the service again."
+    command: "sudo systemctl restart {{target}}"
+prevent: >-
+  Tell Docker to rotate logs: in /etc/docker/daemon.json set
+  {"log-driver": "json-file", "log-opts": {"max-size": "10m", "max-file": "3"}}, restart
+  Docker, then recreate your containers.

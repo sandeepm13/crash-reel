@@ -1,0 +1,24 @@
+id: certificate_expired
+title: "The HTTPS certificate for {{domain}} has expired"
+appliesTo: crash
+confidence: high
+when:
+  - fact: certificates.expired
+    op: ">="
+    value: 1
+whatHappened: >-
+  The security certificate for {{domain}} has expired. Browsers and other apps refuse to
+  connect, and {{target}} failed.
+why:
+  - "{{certificates.expired}} certificate(s) on this server are past their end date. The first one is for {{domain}}."
+  - "Certificates from Let's Encrypt last 90 days and must be renewed automatically. That renewal has stopped working."
+fixNow:
+  - text: "Renew the certificates now."
+    command: "sudo certbot renew"
+  - text: "Reload the web server so it uses the new certificate."
+    command: "sudo systemctl reload nginx"
+  - text: "Check the dates of all certificates."
+    command: "sudo certbot certificates"
+prevent: >-
+  Make sure the renewal timer is on ("systemctl list-timers | grep certbot") and test it with
+  "sudo certbot renew --dry-run". Blackbox warns you before the next one expires.

@@ -27,8 +27,9 @@ export type Incident = z.infer<typeof IncidentSchema>;
 export const ConfidenceSchema = z.enum(["high", "medium", "low"]);
 export type Confidence = z.infer<typeof ConfidenceSchema>;
 
-/** Where an evidence line came from: an investigation check, or "metrics" for threshold incidents. */
-export const EvidenceSourceSchema = z.union([CheckIdSchema, z.literal("metrics")]);
+/** Where an evidence line came from: an investigation check, or for threshold incidents the metrics or logs in the window. */
+export const EvidenceSourceSchema = z.union([CheckIdSchema, z.literal("metrics"), z.literal("logs")]);
+export type EvidenceSource = z.infer<typeof EvidenceSourceSchema>;
 
 export const EvidenceLineSchema = z.object({
   source: EvidenceSourceSchema,

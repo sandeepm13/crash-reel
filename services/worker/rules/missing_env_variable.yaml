@@ -1,0 +1,22 @@
+id: missing_env_variable
+title: "{{target}} can't start: setting {{env_var}} is missing"
+appliesTo: crash
+confidence: high
+when:
+  - log_contains: '(?:environment variable|env var)[\s:''"]*(?<env_var>[A-Z][A-Z0-9_]+)|(?<env_var>[A-Z][A-Z0-9]*_[A-Z0-9_]+)\b[^\n]{0,40}?\b(?:is required|is not set|must be set|is not defined|is undefined|is missing)'
+    in: [service_logs]
+whatHappened: >-
+  {{target}} stopped at startup because a setting it needs, {{env_var}}, is not set.
+why:
+  - "The service's log says {{env_var}} is missing."
+  - "Apps read settings like passwords and addresses from environment variables. If one is missing, a well-written app refuses to start."
+fixNow:
+  - text: "See which environment variables and env files the service gets."
+    command: "systemctl show {{target}} -p Environment -p EnvironmentFiles"
+  - text: "Add the setting to the service (an editor opens; add a line Environment=NAME=value under [Service])."
+    command: "sudo systemctl edit {{target}}"
+  - text: "Start the service again."
+    command: "sudo systemctl restart {{target}}"
+prevent: >-
+  Keep a .env.example that lists every setting, and check that all of them are set before
+  each deploy.

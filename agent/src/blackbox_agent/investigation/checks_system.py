@@ -58,16 +58,39 @@ def parse_df(text: str) -> list[tuple[str, int, str]]:
     return rows
 
 
-def _biggest_folders(ctx: CheckContext) -> list[tuple[int, str]]:
+def _du_sizes(ctx: CheckContext, root: str) -> dict[str, int]:
     # du over a big /var can take long; `timeout` bounds it below the check's own limit.
-    var_dir = ctx.paths.var_dir.as_posix()
-    result = ctx.runner.run(["timeout", "4", "du", "-x", "-k", "-d", "1", var_dir], timeout=5)
-    sizes = []
+    result = ctx.runner.run(["timeout", "4", "du", "-x", "-k", "-d", "3", root], timeout=5)
+    sizes: dict[str, int] = {}
     for line in result.stdout.splitlines():
         size, _, path = line.partition("\t")
-        if size.isdigit() and path and path.rstrip("/") != var_dir.rstrip("/"):
-            sizes.append((int(size), path))
-    return sorted(sizes, reverse=True)[:5]
+        if size.isdigit() and path:
+            sizes[path.rstrip("/") or "/"] = int(size)
+    return sizes
+
+
+def _drill_down(sizes: dict[str, int], root: str) -> str:
+    """Follows the largest child while it holds at least half its parent's space.
+
+    /var -> /var/lib -> /var/lib/docker -> /var/lib/docker/containers: the answer is the
+    folder that actually holds the space, which is what a fix command needs.
+    """
+    current = root
+    while True:
+        children = [p for p in sizes if p.rsplit("/", 1)[0] == current and p != current]
+        if not children:
+            return current
+        biggest = max(children, key=lambda p: sizes[p])
+        if sizes[biggest] < sizes.get(current, 0) / 2:
+            return current
+        current = biggest
+
+
+def _biggest_folders(ctx: CheckContext) -> tuple[str, list[tuple[int, str]]]:
+    root = ctx.paths.var_dir.as_posix().rstrip("/")
+    sizes = _du_sizes(ctx, root)
+    top = sorted(((kb, p) for p, kb in sizes.items() if p != root), reverse=True)[:8]
+    return (_drill_down(sizes, root) if sizes else ""), top
 
 
 def check_disk(ctx: CheckContext) -> CheckOutput:
@@ -84,9 +107,10 @@ def check_disk(ctx: CheckContext) -> CheckOutput:
     }
     raw = result.stdout
     if max_pct >= FULL_PCT:
-        folders = _biggest_folders(ctx)
-        if folders:
-            facts["biggestFolder"], facts["biggestFolderMb"] = folders[0][1], folders[0][0] // 1024
+        biggest, folders = _biggest_folders(ctx)
+        if biggest and folders:
+            facts["biggestFolder"] = biggest
+            facts["biggestFolderMb"] = next((kb for kb, p in folders if p == biggest), 0) // 1024
             raw += "\nbiggest folders under /var:\n" + "\n".join(
                 f"  {kb // 1024} MB  {p}" for kb, p in folders
             )

@@ -29,7 +29,15 @@ export const QUEUES = {
 export type QueueName = (typeof QUEUES)[keyof typeof QUEUES];
 
 /** Job names inside the batches queue: discovery reports share it with metric batches. */
-export const JOB_NAMES = { batch: "batch", discovery: "discovery", evidence: "evidence" } as const;
+export const JOB_NAMES = {
+  batch: "batch",
+  discovery: "discovery",
+  evidence: "evidence",
+  /** Evidence queue: write the report for a threshold incident (it has no evidence bundle). */
+  thresholdReport: "threshold-report",
+  explain: "explain",
+  alerts: "alerts",
+} as const;
 
 /** Redis pub/sub channel the worker publishes a server's live events on. */
 export const liveChannel = (serverId: string): string => `live:server:${serverId}`;

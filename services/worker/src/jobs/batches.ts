@@ -1,3 +1,4 @@
+import { JOB_NAMES } from "@blackbox/shared";
 import type { BatchJobData, DiscoveryJobData } from "@blackbox/shared/server";
 import { applyBreaches } from "../incidents/manager.js";
 import { evaluateBatch } from "../incidents/thresholds.js";
@@ -43,9 +44,14 @@ async function afterSave(ctx: JobContext, batch: BatchJobData): Promise<void> {
   const { breaches, atMs } = await evaluateBatch({ redis: ctx.redis, keys: ctx.keys }, batch);
   if (atMs === null) return;
   await applyBreaches(ctx.db, ctx.live, serverId, breaches, new Date(atMs), {
-    opened: (incident) => {
+    opened: async (incident) => {
       ctx.metrics.incidentsOpened.inc({ kind: "threshold", rule: incident.rule ?? "unknown" });
       ctx.logger.info({ serverId, rule: incident.rule }, "threshold incident opened");
+      await ctx.queues.evidence.add(
+        JOB_NAMES.thresholdReport,
+        { incidentId: incident._id.toHexString() },
+        { jobId: `threshold-report-${incident._id.toHexString()}` },
+      );
     },
   });
 }
