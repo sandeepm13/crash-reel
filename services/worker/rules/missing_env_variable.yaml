@@ -3,7 +3,7 @@ title: "{{target}} can't start: setting {{env_var}} is missing"
 appliesTo: crash
 confidence: high
 when:
-  - log_contains: '(?:environment variable|env var)[\s:''"]*(?<env_var>[A-Z][A-Z0-9_]+)|(?<env_var>[A-Z][A-Z0-9]*_[A-Z0-9_]+)\b[^\n]{0,40}?\b(?:is required|is not set|must be set|is not defined|is undefined|is missing)'
+  - log_contains: '(?:environment variable|env var)[\s:''"]*(?<env_var>[A-Z][A-Z0-9_]+)|(?<env_var>[A-Z][A-Z0-9]*_[A-Z0-9_]+)\b[^\n]{0,40}?\b(?:is required|is not set|must be set|is not defined|is undefined|is missing)|[Mm]issing(?: required)? (?:setting|config(?:uration)?|variable|env(?:ironment)?(?: variable)?)[\s:''"]*(?<env_var>[A-Z][A-Z0-9_]+)'
     in: [service_logs]
 whatHappened: >-
   {{target}} stopped at startup because a setting it needs, {{env_var}}, is not set.
