@@ -19,6 +19,8 @@ export const IncidentSchema = z.object({
   window: z.object({ from: IsoDateTime, to: IsoDateTime }),
   evidenceId: ObjectIdString.optional(),
   reportId: ObjectIdString.optional(),
+  /** For threshold incidents: the metric rule that opened it (memory_high, disk_full, ...). */
+  rule: z.string().max(100).optional(),
 });
 export type Incident = z.infer<typeof IncidentSchema>;
 
