@@ -119,9 +119,26 @@ export const errorHandler: ErrorRequestHandler = (err: unknown, req, res, _next)
     error = new AppError("internal", "Something went wrong on our side.", 500);
   }
   if (res.headersSent) return;
-  const body: ErrorBody = error.toBody();
-  res.status(error.httpStatus).json(body);
+  const send = () => {
+    if (!res.headersSent) res.status(error.httpStatus).json(error.toBody() satisfies ErrorBody);
+  };
+  if (req.complete || req.readableEnded) return send();
+  // Rejected before the body was read (bad key, too large). Node resets the connection if we
+  // answer mid-upload, so drain the body (discarding it, no memory used) and answer at the end.
+  // A client that never finishes gets the answer after DRAIN_LIMIT_MS on a closing connection.
+  const timer = setTimeout(() => {
+    res.setHeader("Connection", "close");
+    send();
+  }, DRAIN_LIMIT_MS);
+  req.once("end", () => {
+    clearTimeout(timer);
+    send();
+  });
+  req.once("error", () => clearTimeout(timer));
+  req.resume();
 };
+
+const DRAIN_LIMIT_MS = 5_000;
 
 interface BodyParserError {
   type: string;

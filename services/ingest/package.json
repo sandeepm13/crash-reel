@@ -7,10 +7,16 @@
   "scripts": {
     "dev": "tsx watch --env-file-if-exists=../../.env --conditions=blackbox-source src/main.ts",
     "build": "tsc -b",
-    "start": "node dist/main.js"
+    "start": "node dist/main.js",
+    "load": "tsx --env-file-if-exists=../../.env --conditions=blackbox-source scripts/load.ts"
   },
   "dependencies": {
     "@blackbox/shared": "*",
+    "bullmq": "^6.7.14",
     "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/autocannon": "^7.12.7",
+    "autocannon": "^9.0.0"
   }
 }

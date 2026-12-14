@@ -13,6 +13,8 @@
     "services/*/src/**/*.ts",
     "services/*/test/**/*.ts",
     "demo/*/src/**/*.ts",
-    "packages/*/scripts/**/*.ts"
+    "packages/*/scripts/**/*.ts",
+    "vitest.global-setup.ts",
+    "services/*/scripts/**/*.ts"
   ]
 }
