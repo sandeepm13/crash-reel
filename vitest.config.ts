@@ -9,9 +9,11 @@ export default defineConfig({
     alias: [
       { find: /^@blackbox\/shared$/, replacement: shared("index.ts") },
       { find: /^@blackbox\/shared\/server$/, replacement: shared("server/index.ts") },
+      { find: /^@blackbox\/shared\/testing$/, replacement: shared("testing/index.ts") },
     ],
   },
   test: {
+    globalSetup: ["./vitest.global-setup.ts"],
     include: [
       "packages/*/src/**/*.test.ts",
       "services/*/src/**/*.test.ts",
