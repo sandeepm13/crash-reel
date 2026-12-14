@@ -37,6 +37,8 @@ export const JOB_NAMES = {
   thresholdReport: "threshold-report",
   explain: "explain",
   alerts: "alerts",
+  /** Alerts queue: send a sample message to one channel (the "Send test" button). */
+  testAlert: "test-alert",
 } as const;
 
 /** Redis pub/sub channel the worker publishes a server's live events on. */

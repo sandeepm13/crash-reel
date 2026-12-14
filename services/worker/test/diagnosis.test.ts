@@ -14,7 +14,7 @@ import { readFixture } from "@blackbox/shared/testing";
 import { ObjectId } from "mongodb";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import type { JobContext } from "../src/jobs/context.js";
-import { processAlerts } from "../src/jobs/alerts.js";
+import { processAlerts, processTestAlert } from "../src/jobs/alerts.js";
 import { processEvidence, processThresholdReport } from "../src/jobs/evidence.js";
 import { processExplain } from "../src/jobs/explain.js";
 import { ALERT_KEY, createWorld, insertServer, type TestWorld } from "./helpers.js";
@@ -241,18 +241,21 @@ describe("alerts", () => {
     type: AlertChannelDoc["type"],
     target: string,
     enabled = true,
-  ): Promise<void> {
+  ): Promise<string> {
+    const _id = new ObjectId();
     await ctx()
       .db.collection<AlertChannelDoc>(COLLECTIONS.alertChannels)
       .insertOne({
-        _id: new ObjectId(),
+        _id,
         userId: owner.userId,
         type,
         name: `${type}-channel`,
         enabled,
         target: encryptSecret(target, ALERT_KEY),
+        last4: target.slice(-4),
         createdAt: new Date(),
       });
+    return _id.toHexString();
   }
 
   /** An incident with a report, ready to alert on. */
@@ -348,6 +351,26 @@ describe("alerts", () => {
       sent += (await processAlerts(ctx(), { incidentId: await incidentWithReport(owner) })).sent;
     expect(sent).toBe(10);
     expect(world.delivered.length - before).toBe(10);
+  });
+
+  it("sends a test message to one channel without retrying when it fails", async () => {
+    const owner = await newOwner();
+    const channelId = await addChannel(owner, "discord", "https://discord.com/api/webhooks/4/test-token");
+    const before = world.delivered.length;
+    expect(await processTestAlert(ctx(), { channelId })).toEqual({ sent: true });
+    const sent = world.delivered.slice(before);
+    expect(sent).toHaveLength(1);
+    expect(sent[0]?.target.address).toBe("https://discord.com/api/webhooks/4/test-token");
+    expect(sent[0]?.message.text).toContain("test message");
+
+    world.hooks.deliver = async () => {
+      throw new Error("failed POST https://discord.com/api/webhooks/4/test-token");
+    };
+    // Reported as not sent instead of thrown, so BullMQ doesn't retry and spam the channel.
+    expect(await processTestAlert(ctx(), { channelId })).toEqual({ sent: false });
+    expect(await processTestAlert(ctx(), { channelId: new ObjectId().toHexString() })).toEqual({
+      sent: false,
+    });
   });
 
   it("keeps the webhook URL out of the failure message", async () => {

@@ -6,3 +6,4 @@ export * from "./evidence.js";
 export * from "./incident.js";
 export * from "./live.js";
 export * from "./errors.js";
+export * from "./api.js";

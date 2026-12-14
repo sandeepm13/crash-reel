@@ -2,7 +2,7 @@ import { JOB_NAMES, QUEUES } from "@blackbox/shared";
 import type { BatchJobData, DiscoveryJobData, EvidenceJobData, Queues } from "@blackbox/shared/server";
 import { Worker, type Job } from "bullmq";
 import type { Redis } from "ioredis";
-import { processAlerts, type AlertsJobData } from "./alerts.js";
+import { processAlerts, processTestAlert, type AlertsJobData, type TestAlertJobData } from "./alerts.js";
 import { processBatch, processDiscovery, processOfflineCheck } from "./batches.js";
 import type { JobContext } from "./context.js";
 import { processEvidence, processThresholdReport, type ThresholdReportJobData } from "./evidence.js";
@@ -21,6 +21,17 @@ async function handleBatchesJob(ctx: JobContext, job: Job): Promise<unknown> {
       return processOfflineCheck(ctx);
     default:
       throw new Error(`unknown job name "${job.name}" on the batches queue`);
+  }
+}
+
+async function handleAlertsJob(ctx: JobContext, job: Job): Promise<unknown> {
+  switch (job.name) {
+    case JOB_NAMES.alerts:
+      return processAlerts(ctx, job.data as AlertsJobData);
+    case JOB_NAMES.testAlert:
+      return processTestAlert(ctx, job.data as TestAlertJobData);
+    default:
+      throw new Error(`unknown job name "${job.name}" on the alerts queue`);
   }
 }
 
@@ -94,7 +105,7 @@ export async function startWorkers(
     start(QUEUES.evidence, (job) => handleEvidenceJob(ctx, job), Math.min(options.concurrency, 5)),
     // The AI is slow and costs money: a small pool is plenty.
     start(QUEUES.explain, (job) => processExplain(ctx, job.data as ExplainJobData), 2),
-    start(QUEUES.alerts, (job) => processAlerts(ctx, job.data as AlertsJobData), 5),
+    start(QUEUES.alerts, (job) => handleAlertsJob(ctx, job), 5),
   ];
   return {
     // close() waits for jobs in progress to finish, which is the graceful part of shutdown.
