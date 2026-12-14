@@ -1,3 +1,3 @@
 # services/api
 
-Placeholder. Implemented in a later task.
+See CLAUDE.md for its role. Run with `npm run dev -w @blackbox/api` (or `npm run dev` for all).

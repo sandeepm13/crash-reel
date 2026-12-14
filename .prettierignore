@@ -1,0 +1,10 @@
+node_modules
+dist
+.next
+coverage
+.data
+.tools
+agent
+package-lock.json
+docs/Blackbox development prompts.md
+CLAUDE.md

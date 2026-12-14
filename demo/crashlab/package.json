@@ -1,0 +1,16 @@
+{
+  "name": "@blackbox/crashlab",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Demo app that misbehaves on purpose",
+  "scripts": {
+    "dev": "tsx watch --env-file-if-exists=../../.env --conditions=blackbox-source src/main.ts",
+    "build": "tsc -b",
+    "start": "node dist/main.js"
+  },
+  "dependencies": {
+    "@blackbox/shared": "*",
+    "zod": "^4.6.7"
+  }
+}

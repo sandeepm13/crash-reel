@@ -1,0 +1,16 @@
+{
+  "name": "@blackbox/worker",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Queue consumer (HTTP only for health and metrics)",
+  "scripts": {
+    "dev": "tsx watch --env-file-if-exists=../../.env --conditions=blackbox-source src/main.ts",
+    "build": "tsc -b",
+    "start": "node dist/main.js"
+  },
+  "dependencies": {
+    "@blackbox/shared": "*",
+    "zod": "^4.6.7"
+  }
+}

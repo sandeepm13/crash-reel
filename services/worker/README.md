@@ -1,3 +1,3 @@
 # services/worker
 
-Placeholder. Implemented in a later task.
+See CLAUDE.md for its role. Run with `npm run dev -w @blackbox/worker` (or `npm run dev` for all).
