@@ -26,6 +26,15 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--verbose", action="store_true", help="log debug messages")
     sub = parser.add_subparsers(dest="command")
     sub.add_parser("run", help="enroll if needed, then record and send (what the service runs)")
+    investigate = sub.add_parser(
+        "investigate", help="run the crash checklist now for a unit or container"
+    )
+    investigate.add_argument(
+        "--target", required=True, help="e.g. nginx.service or a container name"
+    )
+    investigate.add_argument(
+        "--dry-run", action="store_true", help="print the evidence instead of sending it"
+    )
     return parser
 
 
@@ -66,6 +75,17 @@ def run() -> int:
     return 0
 
 
+def investigate(target: str, dry_run: bool) -> int:
+    from blackbox_agent.cli_investigate import investigate_manually
+
+    try:
+        settings = load_settings()
+    except ConfigError as exc:
+        log.error("configuration error: %s", exc)
+        return 2
+    return investigate_manually(settings, make_client(settings.ingest_url), target, dry_run)
+
+
 def main(argv: list[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
     logging.basicConfig(
@@ -77,6 +97,8 @@ def main(argv: list[str] | None = None) -> int:
     logging.getLogger("httpx").setLevel(logging.WARNING)
     if args.command == "run":
         return run()
+    if args.command == "investigate":
+        return investigate(args.target, args.dry_run)
     return 0
 
 

@@ -1,0 +1,3 @@
+# Blackbox agent: allowed to test the nginx configuration (read-only), and nothing else.
+# Installed by install.sh as /etc/sudoers.d/blackbox-agent after `visudo -cf` approves it.
+blackbox-agent ALL=(root) NOPASSWD: /usr/sbin/nginx -t

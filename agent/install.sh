@@ -99,7 +99,24 @@ elif [ ! -f "$CONFIG_DIR/api-key" ]; then
   die "this server is not enrolled yet: pass --token from the dashboard"
 fi
 
-# --- 5. systemd service --------------------------------------------------------------------
+# --- 5. One narrow sudo rule: 'nginx -t' only (read-only config test) ---------------------------
+# Kept in sync with packaging/sudoers.d/blackbox-agent. A broken sudoers file can lock root out,
+# so it is checked with visudo before it goes live, and only installed if valid.
+if [ -x /usr/sbin/nginx ]; then
+  sudoers_tmp="$(mktemp)"
+  cat > "$sudoers_tmp" <<'EOF'
+# Blackbox agent: allowed to test the nginx configuration (read-only), and nothing else.
+blackbox-agent ALL=(root) NOPASSWD: /usr/sbin/nginx -t
+EOF
+  if visudo -cf "$sudoers_tmp" >/dev/null; then
+    install -m 0440 -o root -g root "$sudoers_tmp" /etc/sudoers.d/blackbox-agent
+  else
+    say "warning: sudoers rule failed visudo; the nginx config check will be skipped"
+  fi
+  rm -f "$sudoers_tmp"
+fi
+
+# --- 6. systemd service --------------------------------------------------------------------
 cat > "$UNIT_FILE" <<EOF
 [Unit]
 Description=Blackbox agent (server flight recorder)
@@ -115,8 +132,9 @@ RestartSec=10
 # Hard limits, so the recorder can never hurt the server it watches.
 CPUQuota=5%
 MemoryMax=100M
-# Read-only view of the system, except the agent's own folders.
-ProtectSystem=strict
+# /usr, /boot and /etc are read-only, except the agent's own folders. (strict would also
+# block the runtime files sudo needs for the nginx config check.)
+ProtectSystem=full
 ProtectHome=read-only
 ReadWritePaths=$CONFIG_DIR $STATE_DIR
 PrivateTmp=yes

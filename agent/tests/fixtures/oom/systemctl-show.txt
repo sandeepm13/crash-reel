@@ -1,0 +1,8 @@
+ActiveState=failed
+SubState=failed
+Result=oom-kill
+ExecMainCode=2
+ExecMainStatus=9
+NRestarts=0
+ExecMainStartTimestamp=Sun 2026-03-01 14:00:17 UTC
+InactiveEnterTimestamp=Sun 2026-03-01 14:09:59 UTC

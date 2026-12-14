@@ -6,17 +6,23 @@ import logging
 import threading
 import time
 from collections.abc import Callable
+from concurrent.futures import ThreadPoolExecutor
+from datetime import datetime, timedelta, timezone
+from urllib.parse import urlparse
 
 import httpx
 
 from blackbox_agent.batcher import BatchBuilder
 from blackbox_agent.clock import utc_now_iso
 from blackbox_agent.config import Settings
+from blackbox_agent.detectors import CrashDetector, CrashEvent, Debouncer
 from blackbox_agent.discovery import discover, log_paths_from
 from blackbox_agent.enroll import Credentials
+from blackbox_agent.investigation.context import CheckContext
+from blackbox_agent.investigation.investigator import build_bundle
 from blackbox_agent.logs.cursor import CursorStore
 from blackbox_agent.logs.files import FileTailer
-from blackbox_agent.logs.journal import EntryListener, JournalFollower
+from blackbox_agent.logs.journal import EntryListener, JournalEntry, JournalFollower
 from blackbox_agent.logs.levels import detect_level
 from blackbox_agent.recorder import Recorder
 from blackbox_agent.runner import Runner
@@ -28,6 +34,8 @@ log = logging.getLogger(__name__)
 TICK_SECONDS = 5.0
 DISCOVERY_EVERY_SECONDS = 600.0
 SHUTDOWN_FLUSH_SECONDS = 5.0
+# Crash lines replayed from the journal after an agent restart are too old to investigate now.
+STALE_CRASH_SECONDS = 600
 
 
 class Agent:
@@ -51,6 +59,11 @@ class Agent:
         self.batches = BatchBuilder()
         self.selfmon = SelfMonitor()
         self._next_discovery = 0.0
+        self._ports: list[dict[str, object]] = []
+        self.detector = CrashDetector()
+        self.debouncer = Debouncer()
+        self._investigations = ThreadPoolExecutor(max_workers=2, thread_name_prefix="investigate")
+        self.add_journal_listener(self._on_journal_entry)
 
     def add_journal_listener(self, listener: EntryListener) -> None:
         """The hook crash detectors use: every journal entry, the moment it is read."""
@@ -58,6 +71,7 @@ class Agent:
 
     def run_discovery(self) -> None:
         found = discover(self.runner)
+        self._ports = found["ports"]
         self.files.set_paths(sorted(set(log_paths_from(found)) | set(self.settings.extra_logs)))
         body = {"serverId": self.credentials.server_id, "sentAt": utc_now_iso(), **found}
         self.sender.enqueue(Outgoing("/v1/discovery", body))
@@ -68,6 +82,37 @@ class Agent:
             len(found["ports"]),
             len(self.files.paths),
         )
+
+    def usual_ports(self, crash: CrashEvent) -> tuple[int, ...]:
+        """Ports the crashed program listened on at the last discovery (best effort)."""
+        names = {crash.target.removesuffix(".service"), crash.process or ""} - {""}
+        return tuple(int(p["port"]) for p in self._ports if p.get("process") in names)  # type: ignore[call-overload]
+
+    def _on_journal_entry(self, entry: JournalEntry) -> None:
+        crash = self.detector.feed(entry)
+        if crash is None:
+            return
+        age = datetime.now(timezone.utc) - datetime.fromisoformat(crash.at.replace("Z", "+00:00"))
+        if age > timedelta(seconds=STALE_CRASH_SECONDS):
+            log.info("ignoring old crash of %s from %s", crash.target, crash.at)
+            return
+        if not self.debouncer.allow(crash.target):
+            log.info("crash of %s already investigated in the last 2 minutes", crash.target)
+            return
+        log.warning("crash detected: %s %s; investigating", crash.kind, crash.target)
+        self._investigations.submit(self.investigate, crash)
+
+    def investigate(self, crash: CrashEvent) -> dict[str, object]:
+        ctx = CheckContext(
+            crash=crash,
+            runner=self.runner,
+            now=datetime.now(timezone.utc),
+            ingest_host=urlparse(self.settings.ingest_url).hostname or "",
+            usual_ports=self.usual_ports(crash),
+        )
+        bundle = build_bundle(self.credentials.server_id, ctx)
+        self.sender.enqueue(Outgoing("/v1/evidence", bundle, priority=True))
+        return bundle
 
     def tick(self) -> None:
         now_iso = utc_now_iso()
@@ -110,6 +155,7 @@ class Agent:
             next_tick = max(next_tick, self._clock())
             stop.wait(max(0.0, next_tick - self._clock()))
         self.journal.stop()
+        self._investigations.shutdown(wait=True, cancel_futures=False)
         sender_thread.join(timeout=2)
         self.sender.flush(SHUTDOWN_FLUSH_SECONDS)
         log.info("stopped")

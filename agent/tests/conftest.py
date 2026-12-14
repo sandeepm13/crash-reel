@@ -24,7 +24,7 @@ class FakeRunner:
         self.binaries = binaries or {}
         self.calls: list[list[str]] = []
 
-    def run(self, cmd: list[str], timeout: float = 5.0) -> CommandResult:
+    def run(self, cmd: list[str], timeout: float = 5.0, stdin: str | None = None) -> CommandResult:
         self.calls.append(cmd)
         for prefix, result in self.outputs.items():
             if " ".join(cmd).startswith(prefix):

@@ -1,0 +1,5 @@
+crashlab listening on :5000
+leak started, growing ~20 MB/s
+heap used 1.2 GB
+heap used 1.5 GB
+Error: allocation failed - JavaScript heap out of memory

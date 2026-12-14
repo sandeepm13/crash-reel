@@ -20,7 +20,9 @@ class CommandResult:
 
 
 class Runner(Protocol):
-    def run(self, cmd: list[str], timeout: float = 5.0) -> CommandResult: ...
+    def run(
+        self, cmd: list[str], timeout: float = 5.0, stdin: str | None = None
+    ) -> CommandResult: ...
 
     def which(self, name: str) -> str | None: ...
 
@@ -28,10 +30,12 @@ class Runner(Protocol):
 class SubprocessRunner:
     """Commands are lists, never shell strings, so nothing a log line contains can be executed."""
 
-    def run(self, cmd: list[str], timeout: float = 5.0) -> CommandResult:
+    def run(self, cmd: list[str], timeout: float = 5.0, stdin: str | None = None) -> CommandResult:
         try:
             proc = subprocess.run(
                 cmd,
+                input=stdin,
+                stdin=None if stdin is not None else subprocess.DEVNULL,
                 capture_output=True,
                 text=True,
                 errors="replace",
