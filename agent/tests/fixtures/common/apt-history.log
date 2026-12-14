@@ -1,0 +1,10 @@
+Start-Date: 2026-02-20  09:00:00
+Commandline: apt-get upgrade
+Upgrade: curl:amd64 (8.5.0-2ubuntu10.5, 8.5.0-2ubuntu10.6)
+End-Date: 2026-02-20  09:00:30
+
+Start-Date: 2026-03-01  13:02:11
+Commandline: apt-get -y upgrade
+Upgrade: openssl:amd64 (3.0.13-0ubuntu3.4, 3.0.13-0ubuntu3.5), libssl3t64:amd64 (3.0.13-0ubuntu3.4, 3.0.13-0ubuntu3.5)
+Install: nodejs:amd64 (20.18.0-1nodesource1)
+End-Date: 2026-03-01  13:02:40

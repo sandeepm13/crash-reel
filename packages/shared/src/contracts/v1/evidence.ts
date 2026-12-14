@@ -28,6 +28,11 @@ export const CHECK_IDS: readonly CheckId[] = CheckIdSchema.options;
 export const FactValueSchema = z.union([z.string().max(2000), z.number(), z.boolean()]);
 export type FactValue = z.infer<typeof FactValueSchema>;
 
+/**
+ * One investigation check. ok is false when the check found a problem (a full disk, an expired
+ * certificate, OOM kills in the kernel log) or could not run, in which case error says why.
+ * Descriptive checks such as what_died and recent_changes are ok unless they fail to run.
+ */
 export const CheckResultSchema = z.object({
   id: CheckIdSchema,
   ok: z.boolean(),

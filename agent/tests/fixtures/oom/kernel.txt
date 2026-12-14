@@ -1,0 +1,5 @@
+2026-03-01T14:09:58+0000 web-01 kernel: node invoked oom-killer: gfp_mask=0x140cca(GFP_HIGHUSER_MOVABLE|__GFP_COMP), order=0, oom_score_adj=0
+2026-03-01T14:09:58+0000 web-01 kernel: CPU: 1 PID: 4121 Comm: node Not tainted 6.8.0-45-generic #45-Ubuntu
+2026-03-01T14:09:59+0000 web-01 kernel: oom-kill:constraint=CONSTRAINT_NONE,nodemask=(null),cpuset=/,mems_allowed=0,global_oom,task_memcg=/system.slice/crashlab.service,task=node,pid=4121,uid=998
+2026-03-01T14:09:59+0000 web-01 kernel: Out of memory: Killed process 4121 (node) total-vm:1845220kB, anon-rss:1601234kB, file-rss:0kB, shmem-rss:0kB, UID:998 pgtables:3412kB oom_score_adj:0
+2026-03-01T14:09:59+0000 web-01 kernel: eth0: link up, 1000 Mbps

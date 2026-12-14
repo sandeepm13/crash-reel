@@ -1,0 +1,5 @@
+21474836	/var/lib
+1048576	/var/log
+20480	/var/cache
+4	/var/tmp
+22544000	/var
