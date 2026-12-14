@@ -12,6 +12,7 @@
     "packages/*/scripts/**/*.ts",
     "services/*/src/**/*.ts",
     "services/*/test/**/*.ts",
-    "demo/*/src/**/*.ts"
+    "demo/*/src/**/*.ts",
+    "packages/*/scripts/**/*.ts"
   ]
 }

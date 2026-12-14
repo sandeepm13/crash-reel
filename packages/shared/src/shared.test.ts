@@ -26,7 +26,7 @@ describe("parseConfig", () => {
 
 describe("AppError", () => {
   it("serialises to the API error shape and omits empty details", () => {
-    const body = new AppError("bad_input", "Nope", 400).toBody();
-    expect(body).toEqual({ error: { code: "bad_input", message: "Nope" } });
+    const body = new AppError("bad_request", "Nope", 400).toBody();
+    expect(body).toEqual({ error: { code: "bad_request", message: "Nope" } });
   });
 });

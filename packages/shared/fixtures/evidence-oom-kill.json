@@ -1,0 +1,119 @@
+{
+  "serverId": "65f0c0ffee0000000000a001",
+  "crash": {
+    "kind": "oom_kill",
+    "target": "crashlab.service",
+    "signal": "SIGKILL",
+    "at": "2026-03-01T14:10:00.000Z"
+  },
+  "collectedAt": "2026-03-01T14:10:07.400Z",
+  "checks": [
+    {
+      "id": "what_died",
+      "ok": true,
+      "durationMs": 40,
+      "facts": {
+        "unit": "crashlab.service",
+        "state": "failed",
+        "result": "oom-kill",
+        "exitCode": 137,
+        "signal": "SIGKILL",
+        "restarts": 0,
+        "uptimeSeconds": 582
+      },
+      "raw": "ActiveState=failed\nResult=oom-kill\nExecMainStatus=9\nNRestarts=0"
+    },
+    {
+      "id": "kernel_log",
+      "ok": true,
+      "durationMs": 120,
+      "facts": { "oomKills": 1, "oomVictim": "node", "oomVictimPid": 4121 },
+      "raw": "Mar 01 14:09:59 web-01 kernel: Out of memory: Killed process 4121 (node) total-vm:1845220kB, anon-rss:1601234kB, file-rss:0kB, shmem-rss:0kB, UID:998 pgtables:3412kB oom_score_adj:0"
+    },
+    {
+      "id": "memory",
+      "ok": true,
+      "durationMs": 15,
+      "facts": {
+        "totalMb": 1987,
+        "usedPct": 41.2,
+        "availableMb": 1168,
+        "swapUsedPct": 0,
+        "topProcess": "mongod",
+        "topProcessMemMb": 301
+      },
+      "raw": "              total        used        free      shared  buff/cache   available\nMem:           1987         819         702           1         465        1168\nSwap:             0           0           0"
+    },
+    {
+      "id": "disk",
+      "ok": true,
+      "durationMs": 30,
+      "facts": { "rootUsedPct": 48, "maxUsedPct": 48, "maxUsedMount": "/" },
+      "raw": "Filesystem      Size  Used Avail Use% Mounted on\n/dev/root        29G   14G   15G  48% /"
+    },
+    {
+      "id": "inodes",
+      "ok": true,
+      "durationMs": 25,
+      "facts": { "maxUsedPct": 12, "maxUsedMount": "/" },
+      "raw": "Filesystem      Inodes  IUsed   IFree IUse% Mounted on\n/dev/root      3870720 451200 3419520   12% /"
+    },
+    {
+      "id": "cpu_load",
+      "ok": true,
+      "durationMs": 10,
+      "facts": { "cpuCount": 2, "load1": 0.8, "load5": 0.9, "load15": 0.7, "loadPerCpu": 0.4 },
+      "raw": "0.80 0.90 0.70 2/180 5120"
+    },
+    {
+      "id": "service_logs",
+      "ok": true,
+      "durationMs": 90,
+      "facts": { "lines": 4, "errorLines": 2 },
+      "raw": "crashlab: leak started, growing ~20 MB/s\ncrashlab: heap used 1.2 GB\ncrashlab: heap used 1.5 GB\nsystemd[1]: crashlab.service: A process of this unit has been killed by the OOM killer."
+    },
+    {
+      "id": "recent_changes",
+      "ok": true,
+      "durationMs": 60,
+      "facts": { "packagesChanged24h": 0, "etcFilesChanged2h": 0, "lastBoot": "2026-02-20T08:00:00.000Z" },
+      "raw": ""
+    },
+    {
+      "id": "config_check",
+      "ok": true,
+      "durationMs": 140,
+      "facts": { "nginxConfigOk": true, "unitLoadErrors": 0 },
+      "raw": "nginx: the configuration file /etc/nginx/nginx.conf syntax is ok\nnginx: configuration file /etc/nginx/nginx.conf test is successful"
+    },
+    {
+      "id": "ports",
+      "ok": true,
+      "durationMs": 20,
+      "facts": { "usualPort": 5000, "usualPortState": "free" },
+      "raw": "LISTEN 0 511 0.0.0.0:80\nLISTEN 0 511 0.0.0.0:443\nLISTEN 0 128 0.0.0.0:22"
+    },
+    {
+      "id": "network",
+      "ok": true,
+      "durationMs": 35,
+      "facts": { "dnsOk": true, "defaultRoute": "via 10.0.0.1 dev eth0" },
+      "raw": "default via 10.0.0.1 dev eth0 proto dhcp"
+    },
+    {
+      "id": "certificates",
+      "ok": true,
+      "durationMs": 50,
+      "facts": { "certificates": 1, "soonestExpiryDays": 61, "expired": 0 },
+      "raw": "/etc/letsencrypt/live/example.com/fullchain.pem notAfter=May  1 00:00:00 2026 GMT"
+    },
+    { "id": "auth_log", "ok": true, "durationMs": 20, "facts": { "failedSshLogins10m": 3 }, "raw": "" },
+    {
+      "id": "clock",
+      "ok": true,
+      "durationMs": 15,
+      "facts": { "synchronized": true, "ntpService": "active" },
+      "raw": "System clock synchronized: yes\nNTP service: active"
+    }
+  ]
+}

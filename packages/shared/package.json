@@ -13,10 +13,17 @@
       "blackbox-source": "./src/server/index.ts",
       "types": "./dist/server/index.d.ts",
       "default": "./dist/server/index.js"
+    },
+    "./testing": {
+      "blackbox-source": "./src/testing/index.ts",
+      "types": "./dist/testing/index.d.ts",
+      "default": "./dist/testing/index.js"
     }
   },
   "scripts": {
-    "build": "tsc -b"
+    "build": "tsc -b",
+    "schemas:export": "tsx --conditions=blackbox-source scripts/export-schemas.ts",
+    "schemas:check": "tsx --conditions=blackbox-source scripts/export-schemas.ts --check"
   },
   "dependencies": {
     "express": "^5.3.0",

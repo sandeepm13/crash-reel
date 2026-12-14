@@ -17,14 +17,15 @@
     "deps:status": "node scripts/deps.mjs status",
     "dev": "concurrently -k -n api,ingest,worker,crashlab,web -c blue,magenta,yellow,cyan,green \"npm:dev -w @blackbox/api\" \"npm:dev -w @blackbox/ingest\" \"npm:dev -w @blackbox/worker\" \"npm:dev -w @blackbox/crashlab\" \"npm:dev -w @blackbox/web\"",
     "build": "tsc -b && npm run build -w @blackbox/web",
-    "lint": "eslint . && node scripts/agent.mjs lint",
+    "lint": "eslint . && npm run --silent schemas:check -w @blackbox/shared && node scripts/agent.mjs lint",
     "typecheck": "tsc -b && tsc -p tsconfig.tests.json && npm run typecheck -w @blackbox/web",
     "test": "vitest run && node scripts/agent.mjs test",
     "test:node": "vitest run",
     "format": "prettier --write . && node scripts/agent.mjs format",
     "agent:setup": "node scripts/agent.mjs setup",
     "prepare": "husky",
-    "deps:install-redis": "node scripts/deps.mjs install-redis"
+    "deps:install-redis": "node scripts/deps.mjs install-redis",
+    "schemas:export": "npm run schemas:export -w @blackbox/shared"
   },
   "lint-staged": {
     "*.{ts,tsx,js,mjs}": [

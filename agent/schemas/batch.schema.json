@@ -1,0 +1,169 @@
+{
+  "$id": "blackbox/v1/batch.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "serverId": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{24}$"
+    },
+    "sentAt": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+    },
+    "metrics": {
+      "maxItems": 120,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "t": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+          },
+          "cpu": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "memUsedPct": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "swapUsedPct": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "diskUsedPct": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "load1": {
+            "type": "number",
+            "minimum": 0
+          },
+          "netInKb": {
+            "type": "number",
+            "minimum": 0
+          },
+          "netOutKb": {
+            "type": "number",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "t",
+          "cpu",
+          "memUsedPct",
+          "swapUsedPct",
+          "diskUsedPct",
+          "load1",
+          "netInKb",
+          "netOutKb"
+        ]
+      }
+    },
+    "processes": {
+      "maxItems": 120,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "t": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+          },
+          "top": {
+            "maxItems": 10,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 255
+                },
+                "pid": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 9007199254740991
+                },
+                "cpu": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "memMb": {
+                  "type": "number",
+                  "minimum": 0
+                }
+              },
+              "required": [
+                "name",
+                "pid",
+                "cpu",
+                "memMb"
+              ]
+            }
+          }
+        },
+        "required": [
+          "t",
+          "top"
+        ]
+      }
+    },
+    "logs": {
+      "maxItems": 5000,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "t": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+          },
+          "source": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 255
+          },
+          "level": {
+            "type": "string",
+            "enum": [
+              "debug",
+              "info",
+              "warn",
+              "error",
+              "fatal"
+            ]
+          },
+          "line": {
+            "type": "string",
+            "maxLength": 4000
+          }
+        },
+        "required": [
+          "t",
+          "source",
+          "level",
+          "line"
+        ]
+      }
+    }
+  },
+  "required": [
+    "serverId",
+    "sentAt",
+    "metrics",
+    "processes",
+    "logs"
+  ]
+}
