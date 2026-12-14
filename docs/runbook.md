@@ -27,3 +27,13 @@
   `SMTP_HOST`. `rate_limited` means the user already got 10 alerts this hour.
 - **Rotating `ALERTS_ENCRYPTION_KEY`:** stored channel targets are encrypted with the old key, so channels must
   be re-saved after a change. Worker and api must share the same key.
+
+## API (`services/api`)
+
+- Needs `JWT_SECRET`, `PUBLIC_URL` and `ALERTS_ENCRYPTION_KEY` (same as the worker's); the service
+  exits with a clear message if one is missing.
+- To sign someone out everywhere, change `JWT_SECRET` (every session cookie stops working).
+- A user who forgot their password cannot reset it yet; delete the `users` document to let them sign up again.
+- Rotating `ALERTS_ENCRYPTION_KEY` makes saved alert channels undecryptable: users must re-add them.
+- Live updates: if the dashboard shows no live data, check that the worker publishes on
+  `live:server:<id>` (`redis-cli psubscribe 'live:server:*'`) and that the browser's origin equals `PUBLIC_URL`.

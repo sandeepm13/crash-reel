@@ -61,6 +61,7 @@ describe("BullMQ wiring", () => {
       name: "ops",
       enabled: true,
       target: encryptSecret("https://discord.com/api/webhooks/9/chain", ALERT_KEY),
+      last4: "ain",
       createdAt: new Date(),
     });
     const bundle = {

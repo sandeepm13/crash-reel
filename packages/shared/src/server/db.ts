@@ -14,6 +14,15 @@ export const COLLECTIONS = {
   processedJobs: "processedJobs",
 } as const;
 
+export interface UserDoc {
+  _id: ObjectId;
+  /** Lower-case; unique. */
+  email: string;
+  /** bcrypt hash; the password itself is never stored or logged. */
+  passwordHash: string;
+  createdAt: Date;
+}
+
 export interface ServerDoc {
   _id: ObjectId;
   userId: ObjectId;
@@ -112,6 +121,8 @@ export interface AlertChannelDoc {
   enabled: boolean;
   /** AES-256-GCM, see secrets.ts. Decrypted only at the moment of sending. */
   target: string;
+  /** Last 4 characters of the target, shown in the dashboard to tell channels apart. */
+  last4: string;
   createdAt: Date;
 }
 

@@ -103,3 +103,45 @@ export async function processAlerts(ctx: JobContext, data: AlertsJobData): Promi
 function errorSummary(err: unknown): string {
   return err instanceof Error ? err.message.replace(/https?:\/\/\S+/g, "<url>") : "unknown error";
 }
+
+export interface TestAlertJobData {
+  channelId: string;
+}
+
+/** The "Send test" button: one sample message to one channel, so users know it works before a crash. */
+export async function processTestAlert(ctx: JobContext, data: TestAlertJobData): Promise<{ sent: boolean }> {
+  const channel = await ctx.db
+    .collection<AlertChannelDoc>(COLLECTIONS.alertChannels)
+    .findOne({ _id: new ObjectId(data.channelId) });
+  if (!channel) return { sent: false };
+  const text = [
+    "This is a test message. Your alert channel is connected.",
+    "",
+    `Real alerts name the server, say what happened and link to the full report: ${ctx.alerts.publicUrl}`,
+  ].join("\n");
+  const message = {
+    subject: "Test alert",
+    text,
+    link: ctx.alerts.publicUrl,
+    serverName: "test",
+    headline: "Test alert",
+    oneLineFix: "Nothing to fix.",
+  };
+  try {
+    await ctx.alerts.deliver(
+      { type: channel.type, address: decryptSecret(channel.target, ctx.alerts.key) },
+      message,
+      "info",
+    );
+    ctx.metrics.alerts.inc({ type: channel.type, outcome: "test_sent" });
+    return { sent: true };
+  } catch (err) {
+    ctx.metrics.alerts.inc({ type: channel.type, outcome: "test_failed" });
+    ctx.logger.warn(
+      { err: errorSummary(err), channelId: data.channelId, type: channel.type },
+      "test alert failed",
+    );
+    // Not rethrown: a test is one-shot, and retrying would spam the channel.
+    return { sent: false };
+  }
+}
