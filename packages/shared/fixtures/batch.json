@@ -1,0 +1,56 @@
+{
+  "serverId": "65f0c0ffee0000000000a001",
+  "sentAt": "2026-03-01T14:00:05.000Z",
+  "metrics": [
+    {
+      "t": "2026-03-01T14:00:00.000Z",
+      "cpu": 12.5,
+      "memUsedPct": 61.2,
+      "swapUsedPct": 0,
+      "diskUsedPct": 47.9,
+      "load1": 0.42,
+      "netInKb": 18.4,
+      "netOutKb": 6.1
+    },
+    {
+      "t": "2026-03-01T14:00:05.000Z",
+      "cpu": 14.1,
+      "memUsedPct": 61.8,
+      "swapUsedPct": 0,
+      "diskUsedPct": 47.9,
+      "load1": 0.45,
+      "netInKb": 22.7,
+      "netOutKb": 7.9
+    }
+  ],
+  "processes": [
+    {
+      "t": "2026-03-01T14:00:05.000Z",
+      "top": [
+        { "name": "node", "pid": 4121, "cpu": 8.2, "memMb": 412.5 },
+        { "name": "mongod", "pid": 812, "cpu": 2.1, "memMb": 301.0 },
+        { "name": "nginx", "pid": 977, "cpu": 0.3, "memMb": 12.4 }
+      ]
+    }
+  ],
+  "logs": [
+    {
+      "t": "2026-03-01T14:00:01.120Z",
+      "source": "nginx",
+      "level": "info",
+      "line": "203.0.113.9 - - \"GET /api/health HTTP/1.1\" 200 17"
+    },
+    {
+      "t": "2026-03-01T14:00:03.480Z",
+      "source": "crashlab.service",
+      "level": "warn",
+      "line": "heap usage at 78% of limit"
+    },
+    {
+      "t": "2026-03-01T14:00:04.002Z",
+      "source": "crashlab.service",
+      "level": "error",
+      "line": "Error: request timed out after 30000ms"
+    }
+  ]
+}

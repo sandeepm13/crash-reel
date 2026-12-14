@@ -1,0 +1,25 @@
+{
+  "id": "65f0c0ffee0000000000c001",
+  "incidentId": "65f0c0ffee0000000000b001",
+  "source": "rule",
+  "ruleId": "oom_memory_leak",
+  "confidence": "high",
+  "createdAt": "2026-03-01T14:10:09.000Z",
+  "whatHappened": "crashlab.service was killed by the Linux out-of-memory killer because it kept using more memory until the server ran out.",
+  "why": [
+    "The kernel killed process 4121 (node) for using too much memory.",
+    "Its memory grew steadily for minutes before the crash, which points to a memory leak in the app."
+  ],
+  "evidenceLines": [
+    {
+      "source": "kernel_log",
+      "text": "Out of memory: Killed process 4121 (node) total-vm:1845220kB, anon-rss:1601234kB"
+    },
+    { "source": "what_died", "text": "result = oom-kill" }
+  ],
+  "fixNow": [
+    { "text": "Restart the service so it is back up.", "command": "sudo systemctl restart crashlab.service" },
+    { "text": "Watch its memory to confirm it climbs again.", "command": "systemctl status crashlab.service" }
+  ],
+  "prevent": "Find the leak in the application, and set MemoryMax= in the service's unit so a leak restarts one service instead of hurting the whole server."
+}

@@ -1,0 +1,12 @@
+{
+  "id": "65f0c0ffee0000000000b001",
+  "serverId": "65f0c0ffee0000000000a001",
+  "kind": "crash",
+  "title": "crashlab.service was killed: out of memory",
+  "severity": "critical",
+  "status": "open",
+  "startedAt": "2026-03-01T14:10:00.000Z",
+  "window": { "from": "2026-03-01T14:00:00.000Z", "to": "2026-03-01T14:10:00.000Z" },
+  "evidenceId": "65f0c0ffee0000000000d001",
+  "reportId": "65f0c0ffee0000000000c001"
+}

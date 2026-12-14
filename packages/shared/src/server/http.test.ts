@@ -20,7 +20,7 @@ function makeApp() {
     throw new Error("secret internals");
   });
   app.get("/teapot", () => {
-    throw new AppError("teapot", "I am a teapot", 418);
+    throw new AppError("conflict", "Already exists", 409);
   });
   return finalizeApp(app);
 }
@@ -48,7 +48,7 @@ describe("createHttpApp", () => {
     const boom = await request(app).get("/boom");
     expect(boom.status).toBe(500);
     expect(boom.body).toEqual({ error: { code: "internal", message: "Something went wrong on our side." } });
-    expect((await request(app).get("/teapot")).body.error.code).toBe("teapot");
+    expect((await request(app).get("/teapot")).body.error.code).toBe("conflict");
     expect((await request(app).get("/nope")).status).toBe(404);
   });
 

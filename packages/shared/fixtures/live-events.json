@@ -1,0 +1,34 @@
+[
+  {
+    "type": "metrics",
+    "serverId": "65f0c0ffee0000000000a001",
+    "point": {
+      "t": "2026-03-01T14:00:05.000Z",
+      "cpu": 14.1,
+      "memUsedPct": 61.8,
+      "swapUsedPct": 0,
+      "diskUsedPct": 47.9,
+      "load1": 0.45,
+      "netInKb": 22.7,
+      "netOutKb": 7.9
+    }
+  },
+  {
+    "type": "log",
+    "serverId": "65f0c0ffee0000000000a001",
+    "lines": [
+      {
+        "t": "2026-03-01T14:00:04.002Z",
+        "source": "crashlab.service",
+        "level": "error",
+        "line": "Error: request timed out after 30000ms"
+      }
+    ]
+  },
+  {
+    "type": "status",
+    "serverId": "65f0c0ffee0000000000a001",
+    "status": "online",
+    "at": "2026-03-01T14:00:05.000Z"
+  }
+]

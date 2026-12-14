@@ -1,0 +1,23 @@
+{
+  "serverId": "65f0c0ffee0000000000a001",
+  "sentAt": "2026-03-01T14:00:00.000Z",
+  "services": [
+    { "name": "nginx", "unit": "nginx.service", "state": "running" },
+    { "name": "crashlab", "unit": "crashlab.service", "state": "running" },
+    { "name": "ssh", "unit": "ssh.service", "state": "running" }
+  ],
+  "containers": [{ "name": "redis-cache", "image": "redis:7-alpine", "state": "running" }],
+  "ports": [
+    { "port": 22, "protocol": "tcp", "process": "sshd" },
+    { "port": 80, "protocol": "tcp", "process": "nginx" },
+    { "port": 443, "protocol": "tcp", "process": "nginx" },
+    { "port": 5000, "protocol": "tcp", "process": "node" }
+  ],
+  "software": [
+    {
+      "name": "nginx",
+      "version": "1.24.0",
+      "logPaths": ["/var/log/nginx/access.log", "/var/log/nginx/error.log"]
+    }
+  ]
+}

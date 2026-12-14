@@ -1,11 +1,12 @@
-export interface ErrorBody {
-  error: { code: string; message: string; details?: unknown };
-}
+import type { z } from "zod";
+import type { ErrorBodySchema, ErrorCode } from "./contracts/v1/errors.js";
+
+export type ErrorBody = z.infer<typeof ErrorBodySchema>;
 
 /** The only error type routes throw; the error middleware turns it into ErrorBody. */
 export class AppError extends Error {
   constructor(
-    public readonly code: string,
+    public readonly code: ErrorCode,
     message: string,
     public readonly httpStatus: number,
     public readonly details?: unknown,
