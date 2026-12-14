@@ -1,0 +1,17 @@
+{
+  "//": "Type-checks test files, which the build configs exclude. Resolves @blackbox/shared to source.",
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "composite": false,
+    "declaration": false,
+    "customConditions": ["blackbox-source"]
+  },
+  "include": [
+    "packages/*/src/**/*.ts",
+    "packages/*/scripts/**/*.ts",
+    "services/*/src/**/*.ts",
+    "services/*/test/**/*.ts",
+    "demo/*/src/**/*.ts"
+  ]
+}

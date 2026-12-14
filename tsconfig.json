@@ -1,4 +1,10 @@
 {
   "files": [],
-  "references": [{ "path": "packages/shared" }]
+  "references": [
+    { "path": "packages/shared" },
+    { "path": "services/api" },
+    { "path": "services/ingest" },
+    { "path": "services/worker" },
+    { "path": "demo/crashlab" }
+  ]
 }

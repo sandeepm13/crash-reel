@@ -1,11 +1,22 @@
-# Thin wrapper: npm scripts are the source of truth (works without make on Windows).
-.PHONY: deps lint typecheck test
+# Thin wrapper: npm scripts are the source of truth, so Windows users without make can run
+# `npm run <target>` directly. MongoDB and Redis run as local processes (no containers).
+.PHONY: deps deps-stop dev build lint typecheck test format agent-setup
+
 deps:
 	npm run deps
+deps-stop:
+	npm run deps:stop
+dev:
+	npm run dev
+build:
+	npm run build
 lint:
 	npm run lint
 typecheck:
 	npm run typecheck
 test:
 	npm test
-# dev, e2e and seed arrive with the services that need them.
+format:
+	npm run format
+agent-setup:
+	npm run agent:setup

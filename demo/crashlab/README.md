@@ -1,3 +1,3 @@
-# demo/crashlab
+# crashlab
 
-Placeholder. Implemented in a later task.
+Demo app that misbehaves on purpose (port 5000). Misbehaviour routes arrive in Prompt 12.
