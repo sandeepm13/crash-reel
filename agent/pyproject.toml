@@ -7,10 +7,10 @@ name = "blackbox-agent"
 version = "0.1.0"
 description = "Blackbox agent: records a Linux server and investigates crashes. Read-only."
 requires-python = ">=3.10"
-dependencies = ["psutil>=7.0", "httpx>=0.28"]
+dependencies = ["psutil>=6.0", "httpx>=0.27", "PyYAML>=6.0"]
 
 [project.optional-dependencies]
-dev = ["pytest>=8.3", "ruff>=0.8"]
+dev = ["pytest>=8.3", "ruff>=0.8", "jsonschema>=4.23"]
 
 [project.scripts]
 blackbox-agent = "blackbox_agent.__main__:main"

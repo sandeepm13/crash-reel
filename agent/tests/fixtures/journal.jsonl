@@ -1,0 +1,7 @@
+{"__CURSOR":"s=abc;i=1","__REALTIME_TIMESTAMP":"1772373600123456","PRIORITY":"6","_SYSTEMD_UNIT":"crashlab.service","SYSLOG_IDENTIFIER":"node","MESSAGE":"server listening on :5000","_TRANSPORT":"stdout"}
+{"__CURSOR":"s=abc;i=2","__REALTIME_TIMESTAMP":"1772373601000000","PRIORITY":"6","_SYSTEMD_UNIT":"crashlab.service","MESSAGE":"Error: connect ECONNREFUSED 127.0.0.1:27017","_TRANSPORT":"stdout"}
+{"__CURSOR":"s=abc;i=3","__REALTIME_TIMESTAMP":"1772373602000000","PRIORITY":"3","_TRANSPORT":"kernel","MESSAGE":"Out of memory: Killed process 4121 (node) total-vm:1845220kB, anon-rss:1601234kB"}
+{"__CURSOR":"s=abc;i=4","__REALTIME_TIMESTAMP":"1772373603000000","PRIORITY":"6","CONTAINER_NAME":"redis-cache","IMAGE_NAME":"redis:7-alpine","MESSAGE":"Ready to accept connections tcp","_TRANSPORT":"journal"}
+{"__CURSOR":"s=abc;i=5","__REALTIME_TIMESTAMP":"1772373604000000","PRIORITY":"6","SYSLOG_IDENTIFIER":"app","MESSAGE":[104,105,255],"_TRANSPORT":"syslog"}
+not json at all
+{"__CURSOR":"s=abc;i=6","__REALTIME_TIMESTAMP":"1772373605000000","PRIORITY":"6","_SYSTEMD_UNIT":"api.service","MESSAGE":"{\"level\":50,\"msg\":\"db down\"}","_TRANSPORT":"stdout"}
