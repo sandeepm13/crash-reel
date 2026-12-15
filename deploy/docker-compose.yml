@@ -1,0 +1,84 @@
+# The whole Blackbox app in containers, started with one command (run from the repo root):
+#   docker compose -f deploy/docker-compose.yml up -d
+#
+# MongoDB and Redis are NOT here: the services use the managed ones (MongoDB Atlas, cloud Redis)
+# set in deploy/.env.docker. Copy deploy/.env.docker.example to deploy/.env.docker first.
+#
+# Image names: ${IMAGE_PREFIX}-<service>:${IMAGE_TAG}, by default crashreel-api:dev and so on.
+# Lesson 7 sets IMAGE_PREFIX to your Docker Hub namespace and IMAGE_TAG to the git commit.
+
+name: crashreel
+
+# Settings shared by the three backend services (a YAML anchor: written once, reused below).
+x-backend: &backend
+  env_file:
+    - path: .env.docker
+      required: true
+  restart: unless-stopped
+  # docker compose down sends SIGTERM, then waits this long before SIGKILL. The services finish
+  # in-flight work within 25 s (engineering rule 4), so give them a little more than that.
+  stop_grace_period: 30s
+
+services:
+  api:
+    <<: *backend
+    build:
+      context: ..
+      dockerfile: services/api/Dockerfile
+      args:
+        GIT_SHA: ${GIT_SHA:-dev}
+    image: ${IMAGE_PREFIX:-crashreel}-api:${IMAGE_TAG:-dev}
+    ports:
+      - "4000:4000"
+
+  ingest:
+    <<: *backend
+    build:
+      context: ..
+      dockerfile: services/ingest/Dockerfile
+      args:
+        GIT_SHA: ${GIT_SHA:-dev}
+    image: ${IMAGE_PREFIX:-crashreel}-ingest:${IMAGE_TAG:-dev}
+    ports:
+      - "4100:4100"
+
+  worker:
+    <<: *backend
+    build:
+      context: ..
+      dockerfile: services/worker/Dockerfile
+      args:
+        GIT_SHA: ${GIT_SHA:-dev}
+    image: ${IMAGE_PREFIX:-crashreel}-worker:${IMAGE_TAG:-dev}
+    # No published port on purpose: nothing outside needs the worker, and without a fixed host
+    # port it can be scaled (docker compose up -d --scale worker=3).
+
+  web:
+    build:
+      context: ..
+      dockerfile: apps/web/Dockerfile
+      args:
+        GIT_SHA: ${GIT_SHA:-dev}
+        # Frozen into the web image at build time (see apps/web/Dockerfile).
+        API_ORIGIN: http://api:4000
+        NEXT_PUBLIC_API_URL: http://localhost:4000
+    image: ${IMAGE_PREFIX:-crashreel}-web:${IMAGE_TAG:-dev}
+    ports:
+      - "3000:3000"
+    restart: unless-stopped
+    # Start web only after the api answers its health check.
+    depends_on:
+      api:
+        condition: service_healthy
+
+  # The demo app. Not started by default: add --profile demo to include it.
+  crashlab:
+    profiles: ["demo"]
+    build:
+      context: ..
+      dockerfile: demo/crashlab/Dockerfile
+      args:
+        GIT_SHA: ${GIT_SHA:-dev}
+    image: ${IMAGE_PREFIX:-crashreel}-crashlab:${IMAGE_TAG:-dev}
+    ports:
+      - "5000:5000"
