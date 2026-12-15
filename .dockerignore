@@ -1,0 +1,24 @@
+# What `docker build` must never send to the engine. Builds use the repo root as context.
+
+# Secrets: must never enter an image. Unlike .gitignore, a .dockerignore pattern only matches
+# from the context root, so **/ is needed to catch env files inside any folder (apps/web/.env.local).
+**/.env
+**/.env.*
+
+# Installed or built on the host; each image installs and builds its own (Linux, not Windows)
+**/node_modules
+**/dist
+**/.next
+**/*.tsbuildinfo
+
+# Not needed to build any service
+.git
+.data
+.tools
+coverage
+agent
+docs
+**/test-results
+**/playwright-report
+**/__pycache__
+.venv
