@@ -85,3 +85,30 @@ jobs:
             GIT_SHA=${{ github.sha }}
           cache-from: type=gha,scope=${{ matrix.name }}
           cache-to: type=gha,scope=${{ matrix.name }},mode=max
+
+  # Updates the DEV website on the EC2 server.
+  # Runs only after a merge to dev, and only if all images were built.
+  deploy-dev:
+    needs: images
+    if: github.event_name == 'push' && github.ref == 'refs/heads/dev'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    concurrency:
+      group: deploy-dev
+      cancel-in-progress: false
+    steps:
+      - name: Prepare the SSH key
+        env:
+          SSH_KEY: ${{ secrets.DEV_SSH_KEY }}
+          KNOWN_HOST: ${{ vars.DEV_KNOWN_HOST }}
+        run: |
+          mkdir -p ~/.ssh
+          printf '%s\n' "$SSH_KEY" | tr -d '\r' > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          printf '%s\n' "$KNOWN_HOST" > ~/.ssh/known_hosts
+
+      - name: Deploy to DEV
+        run: ssh -i ~/.ssh/deploy_key -o ConnectTimeout=20 ubuntu@dev.crashreel.publicvm.com "${GITHUB_SHA::7}"
+
+      - name: Check the public website
+        run: curl -fsS -o /dev/null --retry 5 --retry-delay 5 --retry-all-errors https://dev.crashreel.publicvm.com
