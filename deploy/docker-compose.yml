@@ -6,6 +6,11 @@
 #
 # Image names: ${IMAGE_PREFIX}-<service>:${IMAGE_TAG}, by default crashreel-api:dev and so on.
 # Lesson 7 sets IMAGE_PREFIX to your Docker Hub namespace and IMAGE_TAG to the git commit.
+#
+# Ports: each one is "127.0.0.1:<server port>:<container port>".
+# 127.0.0.1 means only this server (Nginx) can reach it, not the internet.
+# The server port can be changed per environment in deploy/.env, for example
+# API_PORT=4001 for PROD. With no setting, the default after ":-" is used (DEV).
 
 name: crashreel
 
@@ -29,7 +34,7 @@ services:
         GIT_SHA: ${GIT_SHA:-dev}
     image: ${IMAGE_PREFIX:-crashreel}-api:${IMAGE_TAG:-dev}
     ports:
-      - "4000:4000"
+      - "127.0.0.1:${API_PORT:-4000}:4000"
 
   ingest:
     <<: *backend
@@ -40,7 +45,7 @@ services:
         GIT_SHA: ${GIT_SHA:-dev}
     image: ${IMAGE_PREFIX:-crashreel}-ingest:${IMAGE_TAG:-dev}
     ports:
-      - "4100:4100"
+      - "127.0.0.1:${INGEST_PORT:-4100}:4100"
 
   worker:
     <<: *backend
@@ -64,7 +69,7 @@ services:
         NEXT_PUBLIC_API_URL: http://localhost:4000
     image: ${IMAGE_PREFIX:-crashreel}-web:${IMAGE_TAG:-dev}
     ports:
-      - "3000:3000"
+      - "127.0.0.1:${WEB_PORT:-3000}:3000"
     restart: unless-stopped
     # Start web only after the api answers its health check.
     depends_on:
@@ -81,4 +86,4 @@ services:
         GIT_SHA: ${GIT_SHA:-dev}
     image: ${IMAGE_PREFIX:-crashreel}-crashlab:${IMAGE_TAG:-dev}
     ports:
-      - "5000:5000"
+      - "127.0.0.1:${CRASHLAB_PORT:-5000}:5000"
