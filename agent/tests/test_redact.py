@@ -14,7 +14,10 @@ SECRETS = [
     ('{"user":"bob","password":"correct horse battery"}', "correct horse battery"),
     ("password: myS3cretPass", "myS3cretPass"),
     ("DB_PASSWORD=Pa55w0rd!", "Pa55w0rd!"),
-    ("STRIPE_SECRET_KEY=sk_" "live_51HxYzAbCdEfGhIjKlMnOpQr", "sk_" "live_51HxYzAbCdEfGhIjKlMnOpQr"),
+    (
+        "STRIPE_SECRET_KEY=sk_" + "live_51HxYzAbCdEfGhIjKlMnOpQr",
+        "sk_" + "live_51HxYzAbCdEfGhIjKlMnOpQr",
+    ),
     ("aws_access_key_id = AKIAIOSFODNN7EXAMPLE", "AKIAIOSFODNN7EXAMPLE"),
     (
         "token ghp_1234567890abcdefghijklmnopqrstuvwxyzAB",
