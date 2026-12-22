@@ -6,7 +6,11 @@ import { io, type Socket } from "socket.io-client";
 import { invalidateIncidents, keys } from "./api/hooks";
 import { v1 } from "./api/http";
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:4000";
+// Empty in the Docker images: the browser uses the address it is on, and Nginx sends
+// /api/socket.io to the api. `npm run dev` has no Nginx, so it falls back to the api's port.
+const API_URL =
+  process.env.NEXT_PUBLIC_API_URL ||
+  (process.env.NODE_ENV === "development" ? "http://localhost:4000" : undefined);
 const LIVE_EVENTS = ["metrics", "log", "status", "incident:new", "report:ready"] as const;
 /** 10 minutes of 5-second points, plus a little slack. */
 export const LIVE_POINTS_MAX = 130;
