@@ -35,7 +35,7 @@ RUN npx tsc -b packages/shared
 #   API_ORIGIN: where the Next.js server forwards /api (the api container's name on the network).
 #   NEXT_PUBLIC_API_URL: where the BROWSER opens the live Socket.IO connection (your machine).
 ARG API_ORIGIN=http://api:4000
-ARG NEXT_PUBLIC_API_URL=http://localhost:4000
+ARG NEXT_PUBLIC_API_URL=
 ARG NEXT_PUBLIC_APP_NAME=Blackbox
 ARG NEXT_PUBLIC_GITHUB_URL=
 RUN npm run build -w @blackbox/web
